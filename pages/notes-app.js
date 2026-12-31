@@ -570,7 +570,7 @@ function renderFolders() {
 }
 
 function getChildFolders(parentId) {
-    return foldersData.filter(f => f.parentId === parentId);
+    return foldersData.filter(f => (f.parentId || null) === parentId);
 }
 
 function getTotalNotesInFolder(folderId) {
@@ -1208,38 +1208,42 @@ function deleteFolderWithConfirmation(folderId) {
     document.getElementById('universalPopup').style.display = 'flex';
 }
 
+function getAllDescendantFolders(folderId) {
+    var result = [];
+    var children = getChildFolders(folderId);
+    children.forEach(function(child) {
+        result.push(child);
+        result = result.concat(getAllDescendantFolders(child.id));
+    });
+    return result;
+}
+
 async function confirmDeleteFolderById(folderId) {
     const folder = foldersData.find(f => f.id === folderId);
     if (!folder) return;
-    const notesInFolder = notesData.filter(note => note.folderId === folderId);
-    notesInFolder.forEach(note => {
+    var allFoldersToDelete = [folder].concat(getAllDescendantFolders(folderId));
+    var allFolderIds = allFoldersToDelete.map(function(f) { return f.id; });
+    var notesInFolders = notesData.filter(function(note) {
+        return allFolderIds.indexOf(note.folderId) !== -1;
+    });
+    notesInFolders.forEach(function(note) {
         trashNotes.unshift({
             ...note,
             deletedAt: new Date().toISOString()
         });
     });
-    notesData = notesData.filter(note => note.folderId !== folderId);
-    const subFolders = foldersData.filter(f => f.parentId === folderId);
-    subFolders.forEach(sub => {
-        const subNotes = notesData.filter(note => note.folderId === sub.id);
-        subNotes.forEach(note => {
-            trashNotes.unshift({
-                ...note,
-                deletedAt: new Date().toISOString()
-            });
-        });
-        notesData = notesData.filter(note => note.folderId !== sub.id);
+    notesData = notesData.filter(function(note) {
+        return allFolderIds.indexOf(note.folderId) === -1;
+    });
+    allFoldersToDelete.forEach(function(f) {
         trashFolders.unshift({
-            ...sub,
+            ...f,
             deletedAt: new Date().toISOString()
         });
-        foldersData = foldersData.filter(f => f.id !== sub.id);
     });
-    trashFolders.unshift({
-        ...folder,
-        deletedAt: new Date().toISOString()
+    foldersData = foldersData.filter(function(f) {
+        return allFolderIds.indexOf(f.id) === -1;
     });
-    foldersData = foldersData.filter(f => f.id !== folderId);
     saveTrash();
     await saveNotesToStorage();
     await saveFoldersToStorage();
@@ -3548,4 +3552,4 @@ init().then(function() {
     NotesApp.plugins.initEnabled();
     NotesApp.emit('app:ready');
     switchPage('home');
-}).catch(function() {});
+}).catch(funct
