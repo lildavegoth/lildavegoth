@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Projects Task Manager | lildavegoth</title>
+    <title>Kiraku Store | lildavegoth</title>
     <meta name="color-scheme" content="dark">
-    <script src="../cordova.js"></script>
     <script src="../protections.js"></script>
-    <script src="../notification.cssjs"></script>
+    <script src="../auth-check.js"></script>
     <link rel="stylesheet" href="../media.css">
     <script src="../ui-icons.js"></script>
     <style>
@@ -34,830 +33,107 @@
             padding: 0;
             box-sizing: border-box;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
             background-color: var(--bg-black);
             color: var(--text-primary);
             min-height: 100vh;
-            background-image: 
-                radial-gradient(circle at 20% 80%, rgba(193, 252, 50, 0.05) 0%, transparent 20%),
-                radial-gradient(circle at 80% 20%, rgba(193, 252, 50, 0.03) 0%, transparent 20%);
             overflow-x: hidden;
+            padding-bottom: 10px;
         }
 
         .container {
             max-width: 1200px;
             margin: 0 auto;
             padding: var(--spacing-md);
+            position: relative;
+            min-height: calc(100vh - 90px);
+        }
+
+        .page {
+            opacity: 0;
+            visibility: hidden;
+            height: 0;
+            overflow: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .page.active {
+            opacity: 1;
+            visibility: visible;
+            height: auto;
+            overflow: visible;
+            display: block;
+        }
+
+        .back-home-wrapper {
+            margin-bottom: 16px;
+        }
+
+        .back-home-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-primary);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .back-home-btn i {
+            color: var(--accent-color);
+            font-size: 0.85rem;
+        }
+
+        .back-home-btn:hover {
+            background: rgba(193, 252, 50, 0.12);
+            border-color: rgba(193, 252, 50, 0.4);
+            color: var(--accent-color);
+            transform: translateX(-2px);
         }
 
         header {
-            padding: var(--spacing-md) 0 var(--spacing-sm) 0;
-            margin-bottom: 0;
-        }
-
-        .username {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: #ffffff;
-            margin-bottom: 4px;
-        }
-
-        .tagline {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .stats-bar {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin-bottom: var(--spacing-md);
-        }
-
-        .stat-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: var(--radius-small);
-            padding: 12px 14px;
             display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .stat-label {
-            font-size: 0.76rem;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .stat-value {
-            font-size: 1.35rem;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .stat-value.accent {
-            color: var(--accent-color);
-        }
-
-        .toolbar-top {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
             justify-content: space-between;
-            gap: var(--spacing-sm);
-            margin-top: var(--spacing-sm);
-        }
-
-        .controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: var(--spacing-xs);
-        }
-
-        .btn {
-            padding: 10px 18px;
-            background: var(--bg-dark);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: var(--radius-small);
-            color: var(--text-primary);
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
-            font-size: 0.88rem;
-            white-space: nowrap;
+            padding: var(--spacing-lg) 0;
         }
 
-        .btn:hover {
-            background: rgba(193, 252, 50, 0.1);
-            border-color: var(--accent-color);
-            transform: translateY(-2px);
-        }
-
-        .btn:active {
-            transform: translateY(0);
-        }
-
-        .btn.primary {
-            background: var(--accent-color);
-            color: #000000;
-            font-weight: 700;
-            border-color: var(--accent-color);
-        }
-
-        .btn.primary:hover {
-            background: var(--accent-dark);
-        }
-
-        .btn.danger {
-            background: rgba(220, 53, 69, 0.18);
-            border-color: rgba(220, 53, 69, 0.35);
-            color: #ff6b6b;
-        }
-
-        .btn.danger:hover {
-            background: rgba(220, 53, 69, 0.3);
-            border-color: #dc3545;
-        }
-
-        .btn.small {
-            padding: 6px 12px;
-            font-size: 0.8rem;
-        }
-
-        .settings-cards {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .settings-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: var(--radius-small);
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            transition: border-color 0.2s ease, background 0.2s ease;
-        }
-
-        .settings-card:hover {
-            border-color: rgba(193, 252, 50, 0.35);
-            background: rgba(255, 255, 255, 0.06);
-        }
-
-        .settings-card-info {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .settings-card-title {
-            font-size: 1rem;
-            font-weight: 600;
+        header button {
+            background: none;
+            border: none;
+            font-size: 24px;
             color: var(--text-primary);
+            cursor: pointer;
         }
 
-        .settings-card-desc {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            line-height: 1.45;
+        header h1 {
+            font-size: 20px;
+            font-weight: 600;
         }
 
         .search-container {
+            padding: var(--spacing-md) 0;
             position: relative;
-            width: 100%;
-            margin-bottom: var(--spacing-xs);
-        }
-
-        .search-input-wrap {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 12px 104px 12px 16px;
-            border-radius: var(--radius-medium);
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            outline: none;
-            transition: border-color 0.2s ease;
-        }
-
-        .search-input:focus {
-            border-color: var(--accent-color);
-        }
-
-        .search-actions {
-            position: absolute;
-            right: 12px;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .search-icon-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-secondary);
-            cursor: pointer;
-            padding: 8px;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s ease;
-        }
-
-        .search-icon-btn:hover {
-            color: var(--accent-color);
-            background: rgba(255, 255, 255, 0.06);
-        }
-
-        #filterBtn i {
-            font-size: 1.05rem;
-            transition: color 0.3s ease;
-        }
-
-        #filterBtn.active {
-            color: var(--accent-color);
-        }
-
-        #filterBtn.active i {
-            color: var(--accent-color);
-        }
-
-        .folders-container {
-            display: flex;
-            gap: var(--spacing-sm);
-            overflow-x: auto;
-            padding: 10px 4px 12px 4px;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-            margin-bottom: 0;
-            position: relative;
-            z-index: 5;
-        }
-
-        .folders-container::-webkit-scrollbar {
-            display: none;
-            width: 0;
-            height: 0;
-        }
-
-        .folder-tab {
-            position: relative;
-            padding: 10px 20px;
-            background: var(--bg-dark);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: var(--radius-small);
-            color: var(--text-secondary);
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            white-space: nowrap;
-            flex-shrink: 0;
-            overflow: visible;
-            z-index: 10;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .folder-counter {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background: #7E50B5;
-            color: white;
-            font-size: 0.7rem;
-            font-weight: 600;
-            min-width: 20px;
-            height: 20px;
-            padding: 0 6px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 20;
-            pointer-events: none;
-            transition: transform 0.3s ease;
-        }
-
-        .folder-tab:hover {
-            background: rgba(193, 252, 50, 0.1);
-            border-color: var(--accent-color);
-            color: var(--accent-color);
-        }
-
-        .folder-tab.active {
-            background: var(--accent-color);
-            color: #000000;
-            font-weight: bold;
-            border-color: var(--accent-color);
-            z-index: 15;
-        }
-
-        .folder-edit-icon {
-            font-size: 0.72rem;
-            opacity: 0.65;
-            padding: 2px 4px;
-            border-radius: 4px;
-            transition: all 0.2s ease;
-        }
-
-        .folder-edit-icon:hover {
-            opacity: 1;
-            background: rgba(0, 0, 0, 0.15);
-        }
-
-        .add-folder-btn {
-            padding: 10px 20px;
-            background: rgba(193, 252, 50, 0.1);
-            border: 1px solid var(--accent-color);
-            border-radius: var(--radius-small);
-            color: var(--accent-color);
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            white-space: nowrap;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .add-folder-btn:hover {
-            background: rgba(193, 252, 50, 0.2);
-        }
-
-        .spreadsheet-container {
-            background: var(--bg-card);
-            border-radius: var(--radius-medium);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            overflow: hidden;
-            margin-top: 4px;
-            animation: tabFadeIn 0.3s ease;
-        }
-
-        @keyframes tabFadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(6px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .spreadsheet-wrapper {
-            position: relative;
-            overflow: auto;
-            max-height: 640px;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
-        }
-
-        .spreadsheet-wrapper::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-
-        .spreadsheet-wrapper::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 3px;
-        }
-
-        .spreadsheet-table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-            min-width: 840px;
-        }
-
-        .spreadsheet-table th {
-            background: var(--bg-dark);
-            color: var(--text-secondary);
-            font-weight: 600;
-            font-size: 0.82rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            padding: 14px 16px;
-            text-align: left;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            user-select: none;
-        }
-
-        .spreadsheet-table td {
-            padding: 14px 16px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-            border-right: 1px solid rgba(255, 255, 255, 0.07);
-            background: rgba(0, 0, 0, 0.22);
-            transition: background 0.2s ease;
-            vertical-align: top;
-        }
-
-        .spreadsheet-table tr {
-            animation: rowAppear 0.25s ease;
-        }
-
-        @keyframes rowAppear {
-            from {
-                opacity: 0;
-                transform: translateY(4px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .spreadsheet-table tr.pinned-row td {
-            background: rgba(193, 252, 50, 0.04);
-        }
-
-        .spreadsheet-table tr:hover td {
-            background: rgba(193, 252, 50, 0.05);
-        }
-
-        .spreadsheet-table td:last-child {
-            border-right: none;
-        }
-
-        .spreadsheet-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        .cell-textarea {
-            width: 100%;
-            background: transparent;
-            border: 1px solid transparent;
-            border-radius: 8px;
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            padding: 8px;
-            outline: none;
-            font-family: inherit;
-            resize: none;
-            overflow-y: auto;
-            min-height: 120px;
-            line-height: 1.45;
-            text-align: left;
-            display: block;
-            transition: background 0.2s ease, border-color 0.2s ease;
-        }
-
-        .cell-textarea.project-title-input {
-            font-weight: 600;
-            font-size: 1rem;
-        }
-
-        .cell-textarea:focus {
-            background: rgba(193, 252, 50, 0.08);
-            border-color: rgba(193, 252, 50, 0.35);
-        }
-
-        .progress-wrap {
-            margin-bottom: 10px;
-        }
-
-        .progress-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.76rem;
-            color: var(--text-secondary);
             margin-bottom: 4px;
         }
 
-        .progress-track {
+        .search-container input {
             width: 100%;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 99px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--accent-color);
-            border-radius: 99px;
-            transition: width 0.25s ease;
-        }
-
-        .tasks-container {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            max-height: 240px;
-            overflow-y: auto;
-            padding-right: 6px;
-            margin-bottom: 10px;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-        }
-
-        .tasks-container::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        .tasks-container::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.18);
-            border-radius: 3px;
-        }
-
-        .task-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            background: rgba(255, 255, 255, 0.03);
-            padding: 8px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: background 0.2s ease;
-        }
-
-        .task-checkbox {
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-            flex-shrink: 0;
-            appearance: none;
-            border: 2px solid var(--accent-color);
-            border-radius: 50%;
-            background: transparent;
-            position: relative;
-            margin-top: 3px;
-            transition: background 0.15s ease;
-        }
-
-        .task-checkbox:checked {
-            background-color: var(--accent-color);
-        }
-
-        .task-checkbox:checked::after {
-            content: '';
-            position: absolute;
-            left: 5px;
-            top: 2px;
-            width: 4px;
-            height: 8px;
-            border: solid #000000;
-            border-width: 0 2px 2px 0;
-            transform: rotate(45deg);
-        }
-
-        .task-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .task-textarea {
-            width: 100%;
-            min-width: 210px;
-            min-height: 46px;
-            background: transparent;
-            border: none;
-            color: var(--text-primary);
-            font-size: 0.9rem;
-            padding: 2px 4px;
-            outline: none;
-            font-family: inherit;
-            resize: none;
-            overflow-y: auto;
-            max-height: 96px;
-            line-height: 1.4;
-            text-align: left;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-        }
-
-        .task-textarea::-webkit-scrollbar {
-            width: 4px;
-        }
-
-        .task-textarea::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.18);
-            border-radius: 2px;
-        }
-
-        .task-textarea.done-text {
-            text-decoration: line-through;
-            color: var(--text-secondary);
-            opacity: 0.7;
-        }
-
-        .task-textarea:focus {
-            background: rgba(193, 252, 50, 0.08);
-            border-radius: 4px;
-        }
-
-        .task-item-controls {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            flex-shrink: 0;
-            margin-top: 1px;
-        }
-
-        .task-remove-btn,
-        .task-copy-btn {
-            width: 22px;
-            height: 22px;
-            background: transparent;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 50%;
-            color: var(--text-secondary);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.72rem;
-            transition: all 0.15s ease;
-        }
-
-        .task-remove-btn:hover {
-            background: rgba(220, 53, 69, 0.25);
-            color: #ff6b6b;
-            border-color: rgba(220, 53, 69, 0.5);
-        }
-
-        .task-copy-btn:hover {
-            background: rgba(193, 252, 50, 0.2);
-            color: var(--accent-color);
-            border-color: rgba(193, 252, 50, 0.5);
-        }
-
-        .task-actions-row {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .add-task-btn {
-            background: rgba(193, 252, 50, 0.1);
-            border: 1px solid var(--accent-color);
-            color: var(--accent-color);
-            border-radius: var(--radius-small);
-            padding: 6px 12px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            transition: background 0.2s ease;
-        }
-
-        .add-task-btn:hover {
-            background: rgba(193, 252, 50, 0.2);
-        }
-
-        .clear-tasks-btn {
-            background: rgba(220, 53, 69, 0.1);
-            border: 1px solid rgba(220, 53, 69, 0.3);
-            color: #ff6b6b;
-            border-radius: var(--radius-small);
-            padding: 6px 12px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            transition: background 0.2s ease;
-        }
-
-        .clear-tasks-btn:hover {
-            background: rgba(220, 53, 69, 0.22);
-            border-color: rgba(220, 53, 69, 0.5);
-        }
-
-        .status-badge-btn {
-            border-radius: 20px;
-            padding: 6px 14px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-bottom: 12px;
-            border: 1px solid transparent;
-            transition: all 0.2s ease;
-        }
-
-        .status-badge-btn.status-pending {
-            background: rgba(217, 193, 129, 0.15);
-            border-color: rgba(217, 193, 129, 0.4);
-            color: #D9C181;
-        }
-
-        .status-badge-btn.status-in-progress {
-            background: rgba(169, 172, 255, 0.15);
-            border-color: rgba(169, 172, 255, 0.4);
-            color: #A9ACFF;
-        }
-
-        .status-badge-btn.status-completed {
-            background: rgba(193, 252, 50, 0.15);
-            border-color: rgba(193, 252, 50, 0.4);
-            color: #C1FC32;
-        }
-
-        .status-badge-btn.status-deprecated {
-            background: rgba(196, 40, 51, 0.18);
-            border-color: rgba(196, 40, 51, 0.45);
-            color: #ff6b6b;
-        }
-
-        .status-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: currentColor;
-        }
-
-        .row-controls {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .row-btn {
-            width: 30px;
-            height: 30px;
-            background: rgba(255, 255, 255, 0.04);
+            padding: 16px 90px 16px 48px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            color: var(--text-secondary);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.8rem;
-            transition: all 0.2s ease;
-        }
-
-        .row-btn:hover {
-            background: rgba(193, 252, 50, 0.12);
-            color: var(--accent-color);
-            border-color: var(--accent-color);
-        }
-
-        .row-btn.pinned {
-            background: rgba(193, 252, 50, 0.2);
-            color: var(--accent-color);
-            border-color: var(--accent-color);
-        }
-
-        .row-btn.delete:hover {
-            background: rgba(220, 53, 69, 0.2);
-            color: #ff6b6b;
-            border-color: rgba(220, 53, 69, 0.4);
-        }
-
-        .add-row-btn {
-            width: 100%;
-            padding: 14px;
-            background: var(--bg-dark);
-            border: none;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            color: var(--text-secondary);
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .add-row-btn:hover {
-            background: rgba(193, 252, 50, 0.1);
-            color: var(--accent-color);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 48px 20px;
-            color: var(--text-secondary);
-            animation: fadeIn 0.3s ease;
-        }
-
-        .empty-state i {
-            font-size: 2.2rem;
-            color: var(--accent-color);
-            opacity: 0.6;
-            margin-bottom: 12px;
-        }
-
-        .empty-state h3 {
             color: var(--text-primary);
-            margin-bottom: 6px;
-            font-size: 1.1rem;
-        }
-
-        .empty-state p {
-            font-size: 0.9rem;
-            margin-bottom: 16px;
+            font-size: 16px;
         }
 
         .search-suggestions {
@@ -865,22 +141,21 @@
             top: 100%;
             left: 0;
             right: 0;
-            background: #181818;
+            background: rgba(30, 30, 30, 1);
             border-radius: var(--radius-medium);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            margin-top: 8px;
-            max-height: 320px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 4px;
+            max-height: 300px;
             overflow-y: auto;
             z-index: 1000;
             display: none;
-            animation: fadeIn 0.2s ease;
         }
 
         .search-suggestion-item {
             padding: 12px 16px;
             cursor: pointer;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-            transition: background 0.15s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s ease;
         }
 
         .search-suggestion-item:hover {
@@ -891,8 +166,46 @@
             border-bottom: none;
         }
 
+        .sort-btn {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 36px;
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            cursor: pointer;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: border-radius 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        padding 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        width 0.35s ease,
+                        background 0.2s,
+                        color 0.2s;
+        }
+
+        .sort-btn.pill {
+            padding: 0 20px;
+            width: auto;
+            min-width: 36px;
+            border-radius: 50px;
+        }
+
+        .sort-btn.circle {
+            padding: 0;
+            width: 36px;
+            border-radius: 50%;
+        }
+
         .suggestion-title {
-            font-weight: 600;
+            font-weight: 500;
             margin-bottom: 4px;
             color: var(--text-primary);
         }
@@ -906,15 +219,923 @@
         }
 
         .suggestion-category {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            margin-top: 4px;
+            background: rgba(193, 252, 50, 0.1);
+            color: var(--accent-color);
+        }
+
+        .search-suggestions::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .search-suggestions::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .search-suggestions::-webkit-scrollbar-thumb {
+            background: rgba(193, 252, 50, 0.3);
+            border-radius: 3px;
+        }
+
+        .search-suggestions::-webkit-scrollbar-thumb:hover {
+            background: rgba(193, 252, 50, 0.5);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            padding: var(--spacing-lg) 0;
+            min-height: 200px;
+        }
+
+        @media (min-width: 720px) {
+            .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .products-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 24px;
+            }
+        }
+
+        .product-card {
+            background: linear-gradient(180deg, rgba(34, 34, 38, 0.9) 0%, rgba(20, 20, 23, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 22px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(193, 252, 50, 0.35);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .product-card-media {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #111113;
+            overflow: hidden;
+        }
+
+        .product-card-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .product-card:hover .product-card-media img {
+            transform: scale(1.05);
+        }
+
+        .card-category-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-primary);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            z-index: 2;
+        }
+
+        .card-owned-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: var(--accent-color);
+            color: #000;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 50px;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 3px 10px;
-            border-radius: 12px;
-            font-size: 0.72rem;
-            margin-top: 6px;
-            background: rgba(193, 252, 50, 0.12);
+            gap: 4px;
+            z-index: 2;
+        }
+
+        .favorite-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.68);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .favorite-btn:hover {
+            transform: scale(1.1);
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        .favorite-btn i.fas {
             color: var(--accent-color);
+        }
+
+        .product-card .info {
+            padding: 14px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .product-card-top {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .product-card .name {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-primary);
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-card .type {
+            color: var(--text-secondary);
+            font-size: 12.5px;
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .product-card-price {
+            font-weight: 800;
+            font-size: 15px;
+            color: var(--accent-color);
+            letter-spacing: -0.3px;
+        }
+
+        .product-card-price.free-tag {
+            color: #6ee7b7;
+        }
+
+        .product-card-cta {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: color 0.2s ease;
+        }
+
+        .product-card:hover .product-card-cta {
+            color: var(--text-primary);
+        }
+
+        .product-detail-shell {
+            background: linear-gradient(180deg, rgba(28, 28, 32, 0.85) 0%, rgba(16, 16, 19, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 28px;
+            overflow: hidden;
+            margin-bottom: 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 16px 0;
+        }
+
+        .nav-btn,
+        .share-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 18px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover,
+        .share-btn:hover {
+            background: rgba(193, 252, 50, 0.14);
+            border-color: rgba(193, 252, 50, 0.35);
+            color: var(--accent-color);
+        }
+
+        .product-detail-layout {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 860px) {
+            .product-detail-layout {
+                display: grid;
+                grid-template-columns: 1.15fr 1fr;
+                align-items: stretch;
+            }
+        }
+
+        .image-scroll-container {
+            width: 100%;
+            background: radial-gradient(circle at center, #1e1e24 0%, #0b0b0d 100%);
+            min-height: 280px;
+            max-height: 460px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        @media (min-width: 860px) {
+            .image-scroll-container {
+                min-height: 440px;
+                max-height: 540px;
+                border-bottom: none;
+                border-right: 1px solid rgba(255, 255, 255, 0.07);
+            }
+        }
+
+        .product-scroll-img {
+            max-width: 100%;
+            max-height: 400px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        .product-detail-body {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px;
+        }
+
+        @media (min-width: 860px) {
+            .product-detail-body {
+                padding: 32px;
+            }
+        }
+
+        .product-info {
+            padding: 0;
+        }
+
+        .detail-category-pill {
+            display: inline-block;
+            background: rgba(193, 252, 50, 0.12);
+            border: 1px solid rgba(193, 252, 50, 0.25);
+            color: var(--accent-color);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 5px 12px;
+            border-radius: 50px;
+            margin-bottom: 12px;
+        }
+
+        .product-info h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+            margin-bottom: 6px;
+            line-height: 1.2;
+        }
+
+        .product-info .subtitle {
+            color: var(--text-secondary);
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+
+        .price-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 0;
+        }
+
+        .price-usd {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .price-idr {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .buy-btn {
+            background: var(--accent-color);
+            color: #000;
+            padding: 12px 26px;
+            border-radius: 50px;
+            border: none;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            min-width: 130px;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .buy-btn:hover:not(.owned) {
+            background: var(--accent-dark);
+            transform: translateY(-1px);
+        }
+
+        .buy-btn.owned {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--accent-color);
+            cursor: default;
+            min-width: 110px;
+            padding: 12px 22px;
+            font-size: 15px;
+        }
+
+        .favorite-btn.detail-favorite {
+            position: static;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .favorite-btn.detail-favorite i {
+            font-size: 19px;
+            transition: all 0.2s ease;
+        }
+
+        .favorite-btn.detail-favorite.wishlisted {
+            background: rgba(193, 252, 50, 0.14);
+            border: 1px solid rgba(193, 252, 50, 0.4);
+        }
+
+        .favorite-btn.detail-favorite.wishlisted i {
+            font-size: 20px;
+            color: var(--accent-color);
+        }
+
+        .favorite-btn.detail-favorite:not(.wishlisted):hover {
+            background: rgba(193, 252, 50, 0.1);
+            border-color: rgba(193, 252, 50, 0.3);
+        }
+
+        .description-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .description {
+            padding: 16px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            line-height: 1.65;
+            font-size: 14.5px;
+            color: var(--text-primary);
+        }
+
+        .product-meta {
+            padding-top: 16px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .product-meta .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 12px;
+        }
+
+        .product-meta .meta-chip.accent {
+            background: rgba(193, 252, 50, 0.12);
+            border-color: rgba(193, 252, 50, 0.25);
+            color: var(--accent-color);
+        }
+
+        .empty-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 200px;
+            color: var(--text-secondary);
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(22, 22, 24, 1.0);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            padding: 7px 16px;
+            z-index: 99999;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            width: auto;
+            min-width: 250px;
+        }
+
+        .nav-button {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 7px 16px;
+            border-radius: 30px;
+            min-width: 70px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: transform 0.2s ease, padding 0.2s ease, background-color 0.3s ease;
+        }
+
+        .nav-button.active {
+            color: var(--accent-color);
+        }
+
+        .nav-button.active:not(#moreButton) {
+            background: rgba(193, 252, 50, 0.1);
+        }
+
+        .nav-button:active {
+            transform: scale(0.95);
+            transition: transform 0.1s ease;
+        }
+
+        .nav-button:hover {
+            background: rgba(193, 252, 50, 0.1);
+            color: var(--accent-color);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @keyframes fadeOutDown {
+            from {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+        }
+
+        .section {
+            margin-bottom: 48px;
+        }
+
+        .section-header {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+            margin-bottom: 16px;
+            padding-left: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-header::before {
+            content: '';
+            width: 4px;
+            height: 22px;
+            background: var(--accent-color);
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .horizontal-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 16px;
+            padding-bottom: 8px;
+            scrollbar-width: none;
+        }
+
+        .horizontal-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .card {
+            width: 240px;
+            height: 290px;
+            background: linear-gradient(180deg, rgba(34, 34, 38, 0.9) 0%, rgba(18, 18, 21, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 22px;
+            position: relative;
+            flex-shrink: 0;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.3s ease;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(193, 252, 50, 0.35);
+        }
+
+        .gallery-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover .gallery-image,
+        .arts-card:hover .gallery-image {
+            transform: scale(1.05);
+        }
+
+        .gallery-card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.88) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 14px;
+            pointer-events: none;
+        }
+
+        .gallery-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.25;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .gallery-card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+
+        .gallery-card-tag {
+            color: var(--accent-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .accent-circle {
+            width: 38px;
+            height: 38px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 5;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s ease;
+        }
+
+        .accent-circle:hover {
+            transform: scale(1.08);
+        }
+
+        .accent-circle i {
+            color: #000000;
+            font-size: 16px;
+        }
+
+        .arts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        @media (min-width: 720px) {
+            .arts-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .arts-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 24px;
+            }
+        }
+
+        .arts-card {
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            background: linear-gradient(180deg, rgba(34, 34, 38, 0.9) 0%, rgba(18, 18, 21, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 22px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .arts-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(193, 252, 50, 0.35);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .gallery-image.blurred {
+            filter: blur(8px);
+        }
+
+        .paid-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background-color: var(--accent-color);
+            color: #000;
+            border-radius: 50px;
+            padding: 4px 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 800;
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        .multi-slide-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-primary);
+            border-radius: 50px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            z-index: 10;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        #fullscreen-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(8, 8, 10, 0.96);
+            backdrop-filter: blur(20px);
+            z-index: 999999;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .modal-action-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            background: rgba(20, 20, 24, 0.85);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 10;
+            color: var(--text-primary);
+            gap: 16px;
+        }
+
+        .modal-close,
+        .modal-share {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .modal-close:hover,
+        .modal-share:hover {
+            background: rgba(193, 252, 50, 0.15);
+            border-color: rgba(193, 252, 50, 0.35);
+            color: var(--accent-color);
+        }
+
+        .modal-header-info {
+            flex: 1;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .modal-subtitle {
+            font-size: 12px;
+            color: var(--accent-color);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .modal-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #modal-image {
+            max-width: 100%;
+            max-height: calc(100vh - 180px);
+            object-fit: contain;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+        }
+
+        .modal-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 16px 24px 28px;
+            background: linear-gradient(0deg, rgba(10, 10, 12, 0.95) 0%, rgba(10, 10, 12, 0) 100%);
+            z-index: 20;
+        }
+
+        .modal-nav-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-primary);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-nav-btn:hover {
+            background: rgba(193, 252, 50, 0.16);
+            border-color: rgba(193, 252, 50, 0.4);
+            color: var(--accent-color);
+        }
+
+        .modal-counter {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-primary);
+            padding: 10px 16px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
         }
 
         .popup-overlay {
@@ -924,6 +1145,7 @@
             width: 100%;
             height: 100%;
             background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -932,1325 +1154,1449 @@
         }
 
         .popup-content {
-            background: #1c1c1e;
+            background: #18181b;
             border-radius: var(--radius-large);
-            width: 92%;
-            max-width: 480px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            max-height: 80vh;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            max-height: 70vh;
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            animation: popupScale 0.25s ease;
+            overflow-y: auto;
         }
 
-        @keyframes popupScale {
-            from {
-                opacity: 0;
-                transform: scale(0.96);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
+        #popupContent {
+            padding: var(--spacing-sm);
         }
 
         .popup-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 20px var(--spacing-md);
+            padding: var(--spacing-md);
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .popup-header h2 {
-            font-size: 1.25rem;
+            font-size: 1.5rem;
             font-weight: 600;
+        }
+
+        .popup-message {
+            padding: var(--spacing-sm) 0 var(--spacing-xs) 0;
+            margin-top: var(--spacing-xs);
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         .close-popup {
             background: transparent;
             border: none;
             color: var(--text-secondary);
-            font-size: 1.1rem;
+            font-size: 1.2rem;
             cursor: pointer;
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.2s ease;
         }
 
-        .close-popup:hover {
+        .tool-option {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-medium);
+            padding: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+            cursor: pointer;
+            transition: background 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .tool-option:hover {
             background: rgba(255, 255, 255, 0.1);
-            color: var(--text-primary);
         }
 
-        .form-input {
-            width: 100%;
-            padding: 12px 14px;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: var(--radius-small);
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            transition: border-color 0.2s ease;
+        .tool-option h3 {
+            font-size: 1rem;
+            margin-bottom: 4px;
         }
 
-        .form-input:focus {
-            outline: none;
-            border-color: var(--accent-color);
+        .tool-option p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
         }
 
         @keyframes fadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
         }
+
+        .loading-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        .loading-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent-color);
+            border: none;
+            color: #000;
+            font-weight: 700;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: var(--accent-dark);
+            transform: translateY(-1px);
+        }
+
+        .folder-pills {
+            display: flex;
+            gap: 8px;
+            margin-bottom: var(--spacing-md);
+            overflow-x: auto;
+            white-space: nowrap;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .folder-pills::-webkit-scrollbar {
+            display: none;
+        }
+
+        .folder-pill {
+            padding: 14px 24px;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            user-select: none;
+            transition: border-radius 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        padding 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        background 0.2s,
+                        color 0.2s;
+            flex-shrink: 0;
+            border: none;
+        }
+
+        .folder-pill.active {
+            background: var(--accent-color);
+            color: #000;
+            border-radius: 50px !important;
+            padding: 14px 32px;
+        }
+
+        .folder-pill:first-child {
+            border-top-left-radius: 50px;
+            border-bottom-left-radius: 50px;
+            border-top-right-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        .folder-pill:last-child {
+            border-top-right-radius: 50px;
+            border-bottom-right-radius: 50px;
+            border-top-left-radius: 20px;
+            border-bottom-left-radius: 20px;
+        }
+
+        .folder-pill:not(:first-child):not(:last-child) {
+            border-radius: 12px;
+        }
+
+        img, video {
+            -webkit-touch-callout: none !important;
+            -webkit-user-select: none !important;
+            user-select: none !important;
+            -webkit-user-drag: none !important;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <a style="margin-bottom: -20px;" href="../index.html" class="back-link fade-in">
-            <i class="fas fa-arrow-left"></i> Back to Home
-        </a>
+        <div id="home-page" class="page active">
+            <div class="back-home-wrapper">
+                <a href="../index.html" class="back-home-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Back to Home</span>
+                </a>
+            </div>
+            <app-header class="fade-in">
+                <div>
+                    <h1>Kiraku Store</h1>
+                    <p class="tagline">Creative and well designed products by lildavegoth. Including all paid contents for your personal use and free stuff to downloads!</p>
+                </div>
+            </app-header>
 
-        <header>
-            <h1 class="username">Projects Task Manager</h1>
-            <p class="tagline">Projects management with unlimited rows</p>
-
-            <div class="toolbar-top">
-                <div class="controls">
-                    <button class="btn primary" id="addRowBtnTop">
-                        <i class="fas fa-plus"></i> Add Project
-                    </button>
-                    <button class="btn" id="settingsBtn">
-                        <i class="fas fa-cog"></i> Settings
-                    </button>
+            <div class="search-container">
+                <div style="position: relative;">
+                    <i class="fas fa-search" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--accent-color); pointer-events: none; z-index: 2;"></i>
+                    <input type="text" id="globalSearch" placeholder="Search Products..." style="width: 100%; padding: 16px 90px 16px 48px; border-radius: 50px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-primary); font-size: 0.95rem; outline: none;">
+                    <button class="sort-btn pill" id="sortBtn">Newest</button>
+                </div>
+                <div class="search-suggestions" id="searchSuggestions"></div>
+            </div>
+            <div style="margin-top: -10px;" class="folder-pills" id="categoriesBar"></div>
+            <div id="homeLoading" style="display:none; padding: 8px 0 16px 0;">
+                <div class="loading-circle">
+                    <img src="../files/loading.gif" alt="loading">
                 </div>
             </div>
-        </header>
+            <div style="margin-top: -35px;" class="products-grid" id="homeGrid"></div>
+        </div>
 
-        <div class="search-container">
-            <div class="search-input-wrap">
-                <input type="text" id="projectSearch" class="search-input" placeholder="Search all projects, tasks, or notes across folders...">
-                <div class="search-actions">
-                    <button type="button" id="clearSearchBtn" class="search-icon-btn" style="display: none;" title="Clear Search">
+        <div id="wishlist-page" class="page">
+            <div class="back-home-wrapper">
+                <a href="../index.html" class="back-home-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Back to Home</span>
+                </a>
+            </div>
+            <app-header class="fade-in">
+                <div>
+                    <h1>Wishlist</h1>
+                    <p class="tagline">Why still have them in Wishlist bro? Just bought it already</p>
+                </div>
+            </app-header>
+            <div class="products-grid" id="wishlistGrid"></div>
+        </div>
+
+        <div id="gallery-page" class="page">
+            <div class="back-home-wrapper">
+                <a href="../index.html" class="back-home-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Back to Home</span>
+                </a>
+            </div>
+            <app-header class="fade-in">
+                <div>
+                    <h1>Gallery Store</h1>
+                    <p class="tagline">New Arts, new Vibes, new Appearances</p>
+                </div>
+            </app-header>
+            <div class="search-container">
+                <div style="position: relative;">
+                    <i class="fas fa-search" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--accent-color); pointer-events: none; z-index: 2;"></i>
+                    <input type="text" id="gallerySearch" placeholder="Search The Arts..." style="width: 100%; padding: 16px 90px 16px 48px; border-radius: 50px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-primary); font-size: 0.95rem; outline: none;">
+                    <button class="sort-btn pill" id="gallerySortBtn">Newest</button>
+                </div>
+                <div class="search-suggestions" id="gallerySuggestions"></div>
+            </div>
+            <div class="folder-pills" id="galleryCategoriesBar"></div>
+            <div id="galleryLoading" style="display:none; padding: 8px 0 16px 0;">
+                <div class="loading-circle">
+                    <img src="../files/loading.gif" alt="loading">
+                </div>
+            </div>
+            <div class="section" id="pure-section">
+                <h2 class="section-header">The Pure</h2>
+                <div class="horizontal-scroll" id="pure-scroll"></div>
+            </div>
+            <div class="section">
+                <h2 class="section-header">The Arts</h2>
+                <div class="arts-grid" id="arts-grid"></div>
+                <p style="text-align: center; font-size: 0.8rem; color: var(--text-secondary); margin-top: 16px;">All arts are original creations by lildavegoth. No art or designs is stolen from other artists.</p>
+            </div>
+        </div>
+
+        <div id="owned-page" class="page">
+            <div class="back-home-wrapper">
+                <a href="../index.html" class="back-home-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Back to Home</span>
+                </a>
+            </div>
+            <app-header class="fade-in">
+                <div>
+                    <h1>Owned Items</h1>
+                    <p class="tagline">Your bought items is all here</p>
+                </div>
+            </app-header>
+            <div class="products-grid" id="ownedGrid"></div>
+        </div>
+
+        <div id="product-page" class="page">
+            <header class="product-header">
+                <button id="backBtn" class="nav-btn">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <button id="shareBtn" class="share-btn">
+                    <i class="fas fa-share-alt"></i>
+                </button>
+            </header>
+            <div class="product-detail-shell">
+                <div class="product-detail-layout">
+                    <div class="image-scroll-container">
+                        <img id="productMainImg" class="product-scroll-img">
+                    </div>
+                    <div class="product-detail-body">
+                        <div class="product-info">
+                            <span class="detail-category-pill" id="productCategoryBadge">Digital Asset</span>
+                            <h1 id="productName"></h1>
+                            <p class="subtitle" id="productSubtitle"></p>
+                            <div class="price-card">
+                                <div class="price-row">
+                                    <div id="productPriceContainer">
+                                        <div id="productPriceUSD" class="price-usd"></div>
+                                        <div id="productPriceIDR" class="price-idr"></div>
+                                    </div>
+                                    <div class="action-buttons">
+                                        <button class="favorite-btn detail-favorite" id="detailFavorite"><i class="far fa-heart"></i></button>
+                                        <button class="buy-btn" id="buyBtn">Buy Now</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="description-label">About This Item</div>
+                            <div class="description" id="productDescription"></div>
+                        </div>
+                        <div class="product-meta" id="productMeta"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="fullscreen-modal">
+            <div class="modal-action-bar">
+                <div class="modal-close" onclick="closeFullscreen()">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+                <div class="modal-header-info">
+                    <div class="modal-title" id="modal-title"></div>
+                    <div class="modal-subtitle" id="modal-subtitle"></div>
+                </div>
+                <div class="modal-share" onclick="shareImage()">
+                    <i class="fas fa-share-alt"></i>
+                </div>
+            </div>
+            <div class="modal-stage">
+                <img id="modal-image" src="" alt="">
+            </div>
+            <div class="modal-bottom">
+                <button onclick="prevImage()" class="modal-nav-btn"><i class="fas fa-chevron-left"></i></button>
+                <span class="modal-counter" id="modal-counter">1 / 1</span>
+                <button onclick="downloadCurrent()" class="btn-icon">
+                    <i class="fas fa-download"></i>
+                    <span>Download</span>
+                </button>
+                <button onclick="nextImage()" class="modal-nav-btn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <div id="universalPopup" class="popup-overlay" style="display: none;">
+            <div class="popup-content">
+                <div class="popup-header">
+                    <h2 id="popupTitle"></h2>
+                    <button class="close-popup" onclick="closeUniversalPopup()">
                         <i class="fas fa-times"></i>
                     </button>
-                    <button type="button" id="filterBtn" class="search-icon-btn" title="Filter Projects">
-                        <i class="fas fa-filter"></i>
-                    </button>
-                    <button type="button" id="searchIconBtn" class="search-icon-btn" title="Search">
-                        <i class="fas fa-search" style="color: var(--accent-color);"></i>
-                    </button>
                 </div>
+                <div class="tools-grid" id="popupContent"></div>
             </div>
-            <div class="search-suggestions" id="projectSearchSuggestions"></div>
         </div>
 
-        <div class="folders-container" id="foldersContainer"></div>
-
-        <div class="spreadsheet-container" id="spreadsheetContainer">
-            <div class="spreadsheet-wrapper">
-                <table class="spreadsheet-table" id="spreadsheetTable">
-                    <thead>
-                        <tr>
-                            <th style="width: 24%;">Project Name</th>
-                            <th style="width: 34%;">Tasks &amp; Progress</th>
-                            <th style="width: 26%;">Notes</th>
-                            <th style="width: 16%;">Status &amp; Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody"></tbody>
-                </table>
-            </div>
-            <button class="add-row-btn" id="addRowBtnBottom">
-                Add New Project Row
-            </button>
-        </div>
-
-        <footer class="fade-in">
+        <footer style="margin-bottom: 100px;">
             <div class="social-links">
                 <a href="https://twitter.com/lildavegoth"><span class="icon icon-twitter"></span></a>
                 <a href="https://instagram.com/dave_goth"><span class="icon icon-instagram"></span></a>
             </div>
-            <p>© 2026 lildavegoth | Projects Task Manager</p>
-            <p style="margin-top: 8px; font-size: 0.8rem; color: #666;">
-                Conveys the Idea of a Protected and Inspiring Space for Creative Expression.
-            </p>
+            <p>© 2026 lildavegoth | Kiraku Store</p>
+            <p style="margin-top: 8px; font-size: 0.8rem; color: #666;">Conveys the Idea of a Protected and Inspiring Space for Creative Expression.</p>
         </footer>
     </div>
 
-    <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;">
-
-    <div id="universalPopup" class="popup-overlay" style="display: none;">
-        <div class="popup-content">
-            <div class="popup-header">
-                <h2 id="popupTitle"></h2>
-                <button class="close-popup" onclick="closeUniversalPopup()">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            <div class="modal-body" id="popupContent" style="padding: var(--spacing-md); overflow-y: auto;"></div>
-        </div>
+    <div class="bottom-nav" id="bottomNav">
+        <button class="nav-button" onclick="switchPage('wishlist')">
+            <i class="icon icon-heart"></i>
+        </button>
+        <button class="nav-button active" onclick="switchPage('home')">
+            <i class="icon icon-home"></i>
+        </button>
+        <button class="nav-button" onclick="switchPage('gallery')">
+            <i class="icon icon-board"></i>
+        </button>
+        <button class="nav-button" onclick="switchPage('owned')">
+            <i class="icon icon-storei"></i>
+        </button>
     </div>
 
     <script>
-        const KEY = "projectFolders";
-        let folders = JSON.parse(localStorage.getItem(KEY)) || [];
-        let currentFolderId = null;
-        let statusFilter = "ALL";
-        let currentStatusProject = null;
-        let clearProject = null;
+        window.showMessage = function(msg) {
+            var notif = document.createElement('div');
+            notif.textContent = msg;
+            notif.style.cssText = "position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:var(--accent-color);color:#000;padding:12px 24px;border-radius:50px;z-index:999999;font-weight:600;";
+            document.body.appendChild(notif);
+            setTimeout(function() { notif.remove(); }, 3000);
+        };
 
-        const body = document.getElementById("tableBody");
-        const addRowBtnTop = document.getElementById("addRowBtnTop");
-        const addRowBtnBottom = document.getElementById("addRowBtnBottom");
-        const settingsBtn = document.getElementById("settingsBtn");
-        const importFileInput = document.getElementById("importFileInput");
-        const foldersContainer = document.getElementById("foldersContainer");
-        const spreadsheetContainer = document.getElementById("spreadsheetContainer");
-
-        function escapeHTML(str) {
-            return String(str || "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
+        function isUserLoggedIn() {
+            var currentUser = localStorage.getItem('currentUser');
+            return currentUser ? JSON.parse(currentUser) : null;
         }
 
-        function notify(msg) {
-            if (typeof window.showMessage === "function") {
-                window.showMessage(msg);
+        var USD_TO_IDR = 16250;
+
+        function formatPrice(usdPrice) {
+            var numericPrice = parseFloat(usdPrice.replace('$', ''));
+            var idrPrice = Math.round(numericPrice * USD_TO_IDR);
+            return {
+                usd: usdPrice,
+                idr: 'Rp' + idrPrice.toLocaleString('id-ID')
+            };
+        }
+
+        function saveUserData(key, data) {
+            var user = isUserLoggedIn();
+            if (!user) {
+                showSignInNotification();
+                return false;
+            }
+            var userKey = user.id + '_' + key;
+            localStorage.setItem(userKey, JSON.stringify(data));
+            return true;
+        }
+
+        function loadUserData(key) {
+            var user = isUserLoggedIn();
+            if (!user) return [];
+            var userKey = user.id + '_' + key;
+            var data = localStorage.getItem(userKey);
+            return data ? JSON.parse(data) : [];
+        }
+
+        var wishlist = [];
+        var ownedDetails = {};
+        var currentProduct = null;
+        var returnPage = 'home-page';
+        var currentUser = null;
+        var products = [];
+        var galleryItems = [];
+        var currentCategory = 'all';
+        var currentGalleryCategory = 'all';
+        var pageScrollPositions = {};
+        var galleryScrollPosition = 0;
+        var currentSort = 'newest';
+        var currentGallerySort = 'newest';
+
+        function saveScrollPosition(pageId) {
+            pageScrollPositions[pageId] = window.scrollY || document.documentElement.scrollTop;
+        }
+
+        function restoreScrollPosition(pageId) {
+            if (pageScrollPositions[pageId] !== undefined) {
+                window.scrollTo(0, pageScrollPositions[pageId]);
+            } else {
+                window.scrollTo(0, 0);
             }
         }
 
-        function copyTextToClipboard(text) {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(() => {
-                    notify("Task copied to clipboard");
-                }).catch(() => {
-                    fallbackCopyText(text);
+        function switchPage(page) {
+            var currentActivePage = document.querySelector('.page.active');
+            var targetPage = document.getElementById(page + '-page');
+            if (!targetPage || currentActivePage === targetPage) return;
+
+            if ((page === 'wishlist' || page === 'owned') && !currentUser) {
+                showSignInNotification();
+                return;
+            }
+
+            if (currentActivePage) {
+                saveScrollPosition(currentActivePage.id);
+            }
+
+            showBottomNav();
+            window.location.hash = '';
+
+            document.querySelectorAll('.nav-button').forEach(function(button) {
+                button.classList.remove('active');
+                button.style.transform = 'scaleX(1)';
+                button.style.padding = '12px 24px';
+            });
+
+            var buttons = document.querySelectorAll('.nav-button');
+            var clickedButton;
+            switch (page) {
+                case 'wishlist': clickedButton = buttons[0]; break;
+                case 'home': clickedButton = buttons[1]; break;
+                case 'gallery': clickedButton = buttons[2]; break;
+                case 'owned': clickedButton = buttons[3]; break;
+            }
+
+            if (currentActivePage) {
+                currentActivePage.style.opacity = '0';
+                currentActivePage.style.visibility = 'hidden';
+                setTimeout(function() {
+                    currentActivePage.classList.remove('active');
+                    currentActivePage.style.height = '0';
+                    currentActivePage.style.overflow = 'hidden';
+                    targetPage.style.height = 'auto';
+                    targetPage.style.overflow = 'visible';
+                    targetPage.classList.add('active');
+                    setTimeout(function() {
+                        targetPage.style.opacity = '1';
+                        targetPage.style.visibility = 'visible';
+                        if (clickedButton) {
+                            clickedButton.classList.add('active');
+                            clickedButton.style.transform = 'scaleX(1.1)';
+                            clickedButton.style.padding = '12px 30px';
+                        }
+                        switch (page) {
+                            case 'wishlist': renderWishlist(); break;
+                            case 'home': renderHome(); break;
+                            case 'gallery': renderGallery(); break;
+                            case 'owned': renderOwned(); break;
+                        }
+                        restoreScrollPosition(targetPage.id);
+                        window.scrollTo(0, 0);
+                    }, 50);
+                }, 300);
+            } else {
+                targetPage.style.height = 'auto';
+                targetPage.style.overflow = 'visible';
+                targetPage.classList.add('active');
+                setTimeout(function() {
+                    targetPage.style.opacity = '1';
+                    targetPage.style.visibility = 'visible';
+                    if (clickedButton) {
+                        clickedButton.classList.add('active');
+                        clickedButton.style.transform = 'scaleX(1.1)';
+                        clickedButton.style.padding = '12px 30px';
+                    }
+                    restoreScrollPosition(targetPage.id);
+                    window.scrollTo(0, 0);
+                }, 50);
+            }
+        }
+
+        function fadeToPage(targetPageId) {
+            var currentActivePage = document.querySelector('.page.active');
+            var targetPage = document.getElementById(targetPageId);
+            if (!targetPage || currentActivePage === targetPage) return;
+
+            saveScrollPosition(currentActivePage.id);
+            currentActivePage.style.opacity = '0';
+            currentActivePage.style.visibility = 'hidden';
+            setTimeout(function() {
+                currentActivePage.classList.remove('active');
+                currentActivePage.style.height = '0';
+                currentActivePage.style.overflow = 'hidden';
+                targetPage.style.height = 'auto';
+                targetPage.style.overflow = 'visible';
+                targetPage.classList.add('active');
+                setTimeout(function() {
+                    targetPage.style.opacity = '1';
+                    targetPage.style.visibility = 'visible';
+                    if (targetPageId === 'home-page') renderHome();
+                    else if (targetPageId === 'wishlist-page') renderWishlist();
+                    else if (targetPageId === 'gallery-page') renderGallery();
+                    else if (targetPageId === 'owned-page') renderOwned();
+                    restoreScrollPosition(targetPageId);
+                    document.querySelectorAll('.nav-button').forEach(function(btn) { btn.classList.remove('active'); });
+                    if (targetPageId === 'home-page') document.querySelectorAll('.nav-button')[1].classList.add('active');
+                    else if (targetPageId === 'wishlist-page') document.querySelectorAll('.nav-button')[0].classList.add('active');
+                    else if (targetPageId === 'gallery-page') document.querySelectorAll('.nav-button')[2].classList.add('active');
+                    else if (targetPageId === 'owned-page') document.querySelectorAll('.nav-button')[3].classList.add('active');
+                }, 50);
+            }, 300);
+        }
+
+        function hideBottomNav() {
+            document.getElementById('bottomNav').style.display = 'none';
+        }
+
+        function showBottomNav() {
+            document.getElementById('bottomNav').style.display = 'flex';
+        }
+
+        function shareProduct() {
+            var p = products.find(function(pr) { return pr.id === currentProduct; });
+            if (!p) return;
+            var baseUrl = 'https://kakoi-kiraku-home.vercel.app';
+            var shareUrl = baseUrl + '/pages/kiraku-store.html#product-' + p.id;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Kiraku Store - ' + p.name,
+                    text: p.name + ' - ' + p.subtitle + ' - ' + p.price,
+                    url: shareUrl
+                }).catch(function() { fallbackCopyShare(shareUrl); });
+            } else {
+                fallbackCopyShare(shareUrl);
+            }
+        }
+
+        function fallbackCopyShare(url) {
+            navigator.clipboard.writeText(url).then(function() {
+                var notification = document.createElement('div');
+                notification.style.cssText = 'position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--accent-color);color:#000;padding:12px 24px;border-radius:50px;font-weight:600;z-index:999999;box-shadow:0 4px 12px rgba(0,0,0,0.3);animation:fadeInUp 0.3s ease forwards;';
+                notification.textContent = 'Link copied to clipboard!';
+                document.body.appendChild(notification);
+                setTimeout(function() {
+                    notification.style.animation = 'fadeOutDown 0.3s ease forwards';
+                    setTimeout(function() { notification.remove(); }, 300);
+                }, 2000);
+            });
+        }
+
+        function shareImage() {
+            if (!window.currentItem) return;
+            var url = 'https://kakoi-kiraku-home.vercel.app/pages/kiraku-store.html#gallery-' + window.currentItem.id;
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Kiraku Store - ' + window.currentItem.name,
+                    text: window.currentItem.name,
+                    url: url
+                }).catch(function() { fallbackCopyShare(url); });
+            } else {
+                fallbackCopyShare(url);
+            }
+        }
+
+        function sortProducts() {
+            if (currentSort === 'az') {
+                products.sort(function(a, b) {
+                    return (a.name || '').toLowerCase().localeCompare((b.name || '').toLowerCase());
                 });
             } else {
-                fallbackCopyText(text);
+                products.sort(function(a, b) {
+                    return (b.published || '').localeCompare(a.published || '');
+                });
             }
         }
 
-        function fallbackCopyText(text) {
-            const temp = document.createElement("textarea");
-            temp.value = text;
-            temp.style.position = "fixed";
-            temp.style.opacity = "0";
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand("copy");
-            document.body.removeChild(temp);
-            notify("Task copied to clipboard");
+        function sortGalleryItems() {
+            if (currentGallerySort === 'az') {
+                galleryItems.sort(function(a, b) {
+                    return (a.name || '').toLowerCase().localeCompare((b.name || '').toLowerCase());
+                });
+            } else {
+                galleryItems.sort(function(a, b) {
+                    return (b.published || '').localeCompare(a.published || '');
+                });
+            }
         }
 
-        function getStatusLabel(status) {
-            return status === "In Progress" ? "Progress" : status;
+        function updateSortButton(btn, sort) {
+            if (sort === 'newest') {
+                btn.textContent = 'Newest';
+                btn.classList.remove('circle');
+                btn.classList.add('pill');
+            } else {
+                btn.textContent = 'A-Z';
+                btn.classList.remove('pill');
+                btn.classList.add('circle');
+            }
         }
 
-        function resizeTaskTextarea(el) {
-            if (!el) return;
-            el.style.height = "auto";
-            el.style.height = Math.min(Math.max(el.scrollHeight, 46), 96) + "px";
+        async function loadProducts() {
+            document.getElementById('homeGrid').style.display = 'none';
+            document.getElementById('homeLoading').style.display = 'block';
+            document.getElementById('galleryLoading').style.display = 'block';
+
+            try {
+                var res = await fetch('/api/store?type=products');
+                if (res.ok) {
+                    var allData = await res.json();
+                    products = allData.filter(function(p) { return !p.isGallery; });
+                    galleryItems = allData.filter(function(p) { return p.isGallery; });
+                    galleryItems.forEach(function(gItem) {
+                        if (gItem.paid) {
+                            var p = {
+                                id: gItem.id,
+                                name: gItem.name,
+                                subtitle: gItem.subtitle || '',
+                                price: gItem.price || '$0.00',
+                                description: gItem.description || '',
+                                thumbnailImg: gItem.thumbnailImg,
+                                mainImg: gItem.mainImg || gItem.images[0],
+                                category: gItem.category || '',
+                                published: gItem.published || ''
+                            };
+                            products.push(p);
+                        }
+                    });
+                }
+            } catch (e) {
+                products = [];
+                galleryItems = [];
+            }
+
+            sortProducts();
+            sortGalleryItems();
+            document.getElementById('homeGrid').style.display = '';
+            document.getElementById('homeLoading').style.display = 'none';
+            document.getElementById('galleryLoading').style.display = 'none';
         }
 
-        function setAllTaskTextareaHeights() {
-            document.querySelectorAll(".task-textarea").forEach(resizeTaskTextarea);
+        async function loadOwnedData() {
+            ownedDetails = {};
+            if (!currentUser) return;
+            try {
+                var res = await fetch('/api/store?type=owned');
+                if (res.ok) {
+                    var data = await res.json();
+                    var userOwned = data[currentUser.id];
+                    if (Array.isArray(userOwned)) {
+                        userOwned.forEach(function(item) {
+                            if (typeof item === 'string') {
+                                ownedDetails[item] = null;
+                            } else if (item && item.id) {
+                                ownedDetails[item.id] = item.date || null;
+                            }
+                        });
+                    }
+                }
+            } catch (e) {}
         }
 
-        function triggerTabAnimation() {
-            if (!spreadsheetContainer) return;
-            spreadsheetContainer.style.animation = "none";
-            spreadsheetContainer.offsetHeight;
-            spreadsheetContainer.style.animation = "tabFadeIn 0.3s ease";
+        function generateCategoryButtons() {
+            var bar = document.getElementById('categoriesBar');
+            bar.className = 'folder-pills';
+            bar.innerHTML = '';
+            var allCats = new Set();
+            products.forEach(function(p) {
+                var cat = p.category;
+                if (!cat) return;
+                if (Array.isArray(cat)) {
+                    cat.forEach(function(c) { if (c) allCats.add(c); });
+                } else {
+                    allCats.add(cat);
+                }
+            });
+            var categories = ['all'].concat(Array.from(allCats));
+            categories.forEach(function(cat) {
+                var btn = document.createElement('button');
+                btn.className = 'folder-pill' + (cat === currentCategory ? ' active' : '');
+                btn.dataset.category = cat;
+                var displayCat = cat;
+                if (cat === 'ui') displayCat = 'UI';
+                else if (cat === 'ux') displayCat = 'UX';
+                else displayCat = capitalizeWords(cat);
+                btn.textContent = displayCat;
+                btn.addEventListener('click', function() {
+                    currentCategory = cat;
+                    bar.querySelectorAll('.folder-pill').forEach(function(b) { b.classList.remove('active'); });
+                    btn.classList.add('active');
+                    btn.classList.add('btnMDYE');
+                    setTimeout(function() { btn.classList.remove('btnMDYE'); }, 500);
+                    renderHome();
+                });
+                bar.appendChild(btn);
+            });
         }
 
-        function openUniversalPopup(title, contentHTML) {
-            const popup = document.getElementById("universalPopup");
-            document.getElementById("popupTitle").textContent = title;
-            document.getElementById("popupContent").innerHTML = contentHTML;
-            popup.style.display = "flex";
+        function generateGalleryCategoryButtons() {
+            var bar = document.getElementById('galleryCategoriesBar');
+            bar.className = 'folder-pills';
+            bar.innerHTML = '';
+            var allCats = new Set();
+            galleryItems.forEach(function(p) {
+                var cat = p.category;
+                if (!cat) return;
+                if (Array.isArray(cat)) {
+                    cat.forEach(function(c) { if (c) allCats.add(c); });
+                } else {
+                    allCats.add(cat);
+                }
+            });
+            var categories = ['all'].concat(Array.from(allCats));
+            categories.forEach(function(cat) {
+                var btn = document.createElement('button');
+                btn.className = 'folder-pill' + (cat === currentGalleryCategory ? ' active' : '');
+                btn.dataset.category = cat;
+                var displayCat = cat.charAt(0).toUpperCase() + cat.slice(1);
+                btn.textContent = displayCat;
+                btn.addEventListener('click', function() {
+                    currentGalleryCategory = cat;
+                    bar.querySelectorAll('.folder-pill').forEach(function(b) { b.classList.remove('active'); });
+                    btn.classList.add('active');
+                    btn.classList.add('btnMDYE');
+                    setTimeout(function() { btn.classList.remove('btnMDYE'); }, 500);
+                    galleryScrollPosition = 0;
+                    renderGallery();
+                });
+                bar.appendChild(btn);
+            });
+        }
+
+        function capitalizeWords(str) {
+            return str.replace(/\b\w/g, function(c) { return c.toUpperCase(); });
+        }
+
+        function getCategoryText(cat) {
+            if (!cat) return 'Digital';
+            if (Array.isArray(cat)) return cat[0] || 'Digital';
+            return cat;
+        }
+
+        function createCard(p) {
+            var card = document.createElement('div');
+            card.className = 'product-card';
+            card.onclick = function() {
+                returnPage = document.querySelector('.page.active').id;
+                showProduct(p.id);
+            };
+            var catLabel = getCategoryText(p.category);
+            var isOwned = ownedDetails.hasOwnProperty(p.id);
+            var isFree = p.price === '$0.00' || p.price === '$0' || p.price.toLowerCase() === 'free';
+            var priceText = isFree ? 'FREE' : p.price;
+            var priceClass = isFree ? 'product-card-price free-tag' : 'product-card-price';
+
+            card.innerHTML =
+                '<div class="product-card-media">' +
+                    '<span class="card-category-badge">' + catLabel + '</span>' +
+                    '<button class="favorite-btn" data-id="' + p.id + '"><i class="' + (wishlist.includes(p.id) ? 'fas' : 'far') + ' fa-heart"></i></button>' +
+                    '<img src="' + p.thumbnailImg + '" alt="' + p.name + '">' +
+                    (isOwned ? '<span class="card-owned-badge"><i class="fas fa-check"></i> Owned</span>' : '') +
+                '</div>' +
+                '<div class="info">' +
+                    '<div class="product-card-top">' +
+                        '<div class="name">' + p.name + '</div>' +
+                        '<div class="type">' + p.subtitle + '</div>' +
+                    '</div>' +
+                    '<div class="product-card-footer">' +
+                        '<span class="' + priceClass + '">' + priceText + '</span>' +
+                        '<span class="product-card-cta">View <i class="fas fa-arrow-right"></i></span>' +
+                    '</div>' +
+                '</div>';
+
+            card.querySelector('.favorite-btn').addEventListener('click', function(e) {
+                e.stopPropagation();
+                toggleFavorite(p.id);
+            });
+            return card;
+        }
+
+        function createEmptyPlaceholder(text) {
+            var div = document.createElement('div');
+            div.className = 'empty-placeholder';
+            div.textContent = text;
+            return div;
+        }
+
+        function setGridEmpty(grid, message) {
+            grid.innerHTML = '';
+            grid.style.display = 'flex';
+            grid.style.justifyContent = 'center';
+            grid.style.alignItems = 'center';
+            grid.style.minHeight = '200px';
+            grid.appendChild(createEmptyPlaceholder(message));
+        }
+
+        function setGridNormal(grid) {
+            grid.style.display = '';
+            grid.style.justifyContent = '';
+            grid.style.alignItems = '';
+            grid.style.minHeight = '';
+        }
+
+        function renderHome() {
+            var grid = document.getElementById('homeGrid');
+            if (products.length === 0) {
+                setGridEmpty(grid, 'No products available');
+                return;
+            }
+            var filtered = currentCategory === 'all' ? products : products.filter(function(p) {
+                var cat = p.category;
+                if (!cat) return false;
+                if (Array.isArray(cat)) {
+                    return cat.indexOf(currentCategory) !== -1;
+                }
+                return cat === currentCategory;
+            });
+            if (filtered.length === 0) {
+                setGridEmpty(grid, 'No products available');
+                return;
+            }
+            setGridNormal(grid);
+            grid.innerHTML = '';
+            filtered.forEach(function(p) { grid.appendChild(createCard(p)); });
+        }
+
+        function renderWishlist() {
+            var grid = document.getElementById('wishlistGrid');
+            if (!currentUser) {
+                setGridEmpty(grid, 'Sign in to view your wishlist');
+                return;
+            }
+            var items = products.filter(function(p) { return wishlist.includes(p.id); });
+            if (items.length === 0) {
+                setGridEmpty(grid, 'Your wishlist is empty');
+                return;
+            }
+            setGridNormal(grid);
+            grid.innerHTML = '';
+            items.forEach(function(p) { grid.appendChild(createCard(p)); });
+        }
+
+        function renderOwned() {
+            var grid = document.getElementById('ownedGrid');
+            if (!currentUser) {
+                setGridEmpty(grid, 'Sign in to view owned items');
+                return;
+            }
+            var ownedIds = Object.keys(ownedDetails);
+            var items = products.filter(function(p) { return ownedIds.includes(p.id); });
+            if (items.length === 0) {
+                setGridEmpty(grid, 'No items owned yet');
+                return;
+            }
+            setGridNormal(grid);
+            grid.innerHTML = '';
+            items.forEach(function(p) { grid.appendChild(createCard(p)); });
+        }
+
+        function renderGallery() {
+            var pureSection = document.getElementById('pure-section');
+            var filtered = galleryItems;
+            if (currentGalleryCategory !== 'all') {
+                filtered = galleryItems.filter(function(p) {
+                    var cat = p.category;
+                    if (!cat) return false;
+                    if (Array.isArray(cat)) {
+                        return cat.indexOf(currentGalleryCategory) !== -1;
+                    }
+                    return cat === currentGalleryCategory;
+                });
+                if (pureSection) pureSection.style.display = 'none';
+            } else {
+                if (pureSection) pureSection.style.display = 'block';
+            }
+            if (pureSection && currentGalleryCategory === 'all') {
+                renderPure();
+            }
+            renderArts(filtered);
+            window.scrollTo(0, galleryScrollPosition);
+        }
+
+        function renderPure() {
+            var container = document.getElementById('pure-scroll');
+            if (!container) return;
+            var pureItems = galleryItems.filter(function(item) { return !item.paid; }).slice(0, 3);
+            if (pureItems.length === 0) {
+                container.innerHTML = '<div class="empty-placeholder" style="min-height:100px;">No pure items available</div>';
+                return;
+            }
+            container.innerHTML = '';
+            pureItems.forEach(function(item) {
+                var firstImg = item.images[0];
+                var catText = getCategoryText(item.category);
+                var cardHTML = '<div class="card" onclick="openFullscreenForItem(\'' + item.id + '\')">' +
+                    '<img src="' + firstImg + '" class="gallery-image" alt="' + item.name + '">' +
+                    '<div class="accent-circle">' +
+                        '<i class="fa-solid fa-arrow-up-right-from-square"></i>' +
+                    '</div>' +
+                    '<div class="gallery-card-overlay">' +
+                        '<div class="gallery-card-title">' + item.name + '</div>' +
+                        '<div class="gallery-card-meta">' +
+                            '<span class="gallery-card-tag">' + catText + '</span>' +
+                            '<span>Free</span>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+                container.innerHTML += cardHTML;
+            });
+        }
+
+        function renderArts(filteredImages) {
+            var grid = document.getElementById('arts-grid');
+            if (!grid) return;
+            if (filteredImages.length === 0) {
+                grid.innerHTML = '<div class="empty-placeholder" style="grid-column: 1 / -1; min-height:150px;">No arts available</div>';
+                return;
+            }
+            grid.innerHTML = '';
+            filteredImages.forEach(function(item) {
+                var firstImg = item.images[0];
+                var catText = getCategoryText(item.category);
+                var slideCount = item.images ? item.images.length : 1;
+                var onclickAction = item.paid ? 'showProduct(\'' + item.id + '\')' : 'openFullscreenForItem(\'' + item.id + '\')';
+                var badge = item.paid
+                    ? '<div class="paid-badge"><i class="fa-solid fa-crown"></i> ' + (item.price || 'PAID') + '</div>'
+                    : '';
+                var multiBadge = slideCount > 1
+                    ? '<div class="multi-slide-badge"><i class="fa-regular fa-images"></i> ' + slideCount + '</div>'
+                    : '';
+                var cardHTML = '<div class="arts-card" onclick="' + onclickAction + '">' +
+                    '<img src="' + firstImg + '" class="gallery-image" alt="' + item.name + '">' +
+                    multiBadge +
+                    badge +
+                    '<div class="gallery-card-overlay">' +
+                        '<div class="gallery-card-title">' + item.name + '</div>' +
+                        '<div class="gallery-card-meta">' +
+                            '<span class="gallery-card-tag">' + catText + '</span>' +
+                            '<span>' + (item.paid ? 'Premium' : 'Free') + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+                grid.innerHTML += cardHTML;
+            });
+        }
+
+        function openFullscreenForItem(id) {
+            var item = galleryItems.find(function(i) { return i.id === id; });
+            if (!item) return;
+            galleryScrollPosition = window.scrollY || document.documentElement.scrollTop;
+            window.currentItem = item;
+            window.currentIndex = 0;
+            var modal = document.getElementById('fullscreen-modal');
+            var img = document.getElementById('modal-image');
+            var titleEl = document.getElementById('modal-title');
+            var subtitleEl = document.getElementById('modal-subtitle');
+            img.src = item.images[window.currentIndex];
+            titleEl.textContent = item.name;
+            subtitleEl.textContent = getCategoryText(item.category).toUpperCase();
+            updateModalCounter();
+            modal.style.display = 'flex';
+            window.location.hash = 'gallery-' + id;
+            hideBottomNav();
+        }
+
+        function updateModalCounter() {
+            var counterEl = document.getElementById('modal-counter');
+            if (!counterEl || !window.currentItem) return;
+            counterEl.textContent = (window.currentIndex + 1) + ' / ' + window.currentItem.images.length;
+        }
+
+        function loadCurrentImage() {
+            if (!window.currentItem) return;
+            var img = document.getElementById('modal-image');
+            img.src = window.currentItem.images[window.currentIndex];
+            updateModalCounter();
+        }
+
+        function prevImage() {
+            if (!window.currentItem || window.currentItem.images.length <= 1) return;
+            window.currentIndex = (window.currentIndex - 1 + window.currentItem.images.length) % window.currentItem.images.length;
+            loadCurrentImage();
+        }
+
+        function nextImage() {
+            if (!window.currentItem || window.currentItem.images.length <= 1) return;
+            window.currentIndex = (window.currentIndex + 1) % window.currentItem.images.length;
+            loadCurrentImage();
+        }
+
+        function downloadFile(url, filename) {
+            var link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function downloadCurrent() {
+            if (!window.currentItem) return;
+            var url = window.currentItem.images[window.currentIndex];
+            var filename = (window.currentItem.name || 'image') + '.webp';
+            downloadFile(url, filename);
+        }
+
+        function closeFullscreen() {
+            var modal = document.getElementById('fullscreen-modal');
+            modal.style.display = 'none';
+            window.currentItem = null;
+            window.location.hash = '';
+            showBottomNav();
+            window.scrollTo(0, galleryScrollPosition);
+        }
+
+        function toggleFavorite(id) {
+            if (!currentUser) {
+                showSignInNotification();
+                return;
+            }
+            if (wishlist.includes(id)) {
+                wishlist = wishlist.filter(function(i) { return i !== id; });
+            } else {
+                wishlist.push(id);
+            }
+            saveUserData('wishlist', wishlist);
+            renderHome();
+            renderWishlist();
+            if (currentProduct === id) updateDetailFavorite();
+        }
+
+        function updateDetailFavorite() {
+            var btn = document.getElementById('detailFavorite');
+            var icon = btn.querySelector('i');
+            if (wishlist.includes(currentProduct)) {
+                icon.classList.remove('far');
+                icon.classList.add('fas');
+                btn.classList.add('wishlisted');
+            } else {
+                icon.classList.remove('fas');
+                icon.classList.add('far');
+                btn.classList.remove('wishlisted');
+            }
+        }
+
+        function updateBuyButton() {
+            var btn = document.getElementById('buyBtn');
+            var owned = currentProduct && ownedDetails.hasOwnProperty(currentProduct);
+            btn.textContent = owned ? 'Owned' : 'Buy Now';
+            if (owned) {
+                btn.classList.add('owned');
+            } else {
+                btn.classList.remove('owned');
+            }
+            btn.disabled = owned;
+        }
+
+        function openBuyPopup() {
+            var p = products.find(function(pr) { return pr.id === currentProduct; });
+            if (!p) return;
+            var now = new Date();
+            var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            var dateStr = now.getDate() + ' ' + months[now.getMonth()] + ', ' + now.getFullYear();
+            var template = 'I would like to buy ' + p.name + '\n- Your name: (your name)\n- Payment via: (PayPal / other)\n- Quantity: 1\n- Date: ' + dateStr;
+            var encoded = encodeURIComponent(template);
+            var emailUrl = 'mailto:lildavegoth@example.com?subject=Purchase%20Request%20-%20' + encodeURIComponent(p.name) + '&body=' + encoded;
+            var telegramUrl = 'https://t.me/lildavegoth?text=' + encoded;
+            document.getElementById('popupTitle').textContent = 'Contact to Buy';
+            var content = document.getElementById('popupContent');
+            content.innerHTML = '';
+            var emailOption = document.createElement('div');
+            emailOption.className = 'tool-option';
+            emailOption.innerHTML = '<h3>Email</h3><p>Send purchase request via email</p>';
+            emailOption.onclick = function() { window.location.href = emailUrl; closeUniversalPopup(); };
+            var telegramOption = document.createElement('div');
+            telegramOption.className = 'tool-option';
+            telegramOption.innerHTML = '<h3>Telegram</h3><p>Message directly on Telegram</p>';
+            telegramOption.onclick = function() { window.open(telegramUrl, '_blank'); closeUniversalPopup(); };
+            content.appendChild(emailOption);
+            content.appendChild(telegramOption);
+            var msgDiv = document.createElement('div');
+            msgDiv.className = 'popup-message';
+            msgDiv.textContent = 'Manual payments for better transactions for the owner';
+            content.appendChild(msgDiv);
+            document.getElementById('universalPopup').style.display = 'flex';
         }
 
         function closeUniversalPopup() {
-            document.getElementById("universalPopup").style.display = "none";
+            document.getElementById('universalPopup').style.display = 'none';
         }
 
-        document.getElementById("universalPopup").addEventListener("click", function(e) {
-            if (e.target === this) {
-                closeUniversalPopup();
-            }
-        });
+        function formatPublishedDate(dateStr) {
+            if (!dateStr) return 'N/A';
+            var parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            var day = parseInt(parts[2], 10);
+            var monthIndex = parseInt(parts[1], 10) - 1;
+            var year = parts[0];
+            return day + ' ' + months[monthIndex] + ', ' + year;
+        }
 
-        function showModal(title, message, buttons) {
-            let buttonsHTML = '<div style="display: flex; gap: var(--spacing-sm); margin-top: var(--spacing-lg); flex-wrap: wrap; justify-content: flex-end;">';
-            buttons.forEach((button, idx) => {
-                buttonsHTML += `<button class="${button.class}" id="modalCustomBtn_${idx}">${button.text}</button>`;
-            });
-            buttonsHTML += "</div>";
-            openUniversalPopup(title, `<p style="color: var(--text-primary); font-size: 0.98rem; line-height: 1.55;">${message}</p>${buttonsHTML}`);
-            buttons.forEach((button, idx) => {
-                const btnEl = document.getElementById(`modalCustomBtn_${idx}`);
-                if (btnEl) {
-                    btnEl.onclick = () => {
-                        if (button.action) button.action();
-                        closeUniversalPopup();
+        function showProduct(id) {
+            currentProduct = id;
+            window.location.hash = 'product-' + id;
+            var p = products.find(function(pr) { return pr.id === id; });
+            if (!p) {
+                var gItem = galleryItems.find(function(gi) { return gi.id === id; });
+                if (gItem) {
+                    p = {
+                        id: gItem.id,
+                        name: gItem.name,
+                        subtitle: gItem.subtitle || 'Gallery Item',
+                        price: gItem.price || '$0.00',
+                        description: gItem.description || '',
+                        thumbnailImg: gItem.thumbnailImg,
+                        mainImg: gItem.mainImg || gItem.images[0],
+                        scrollImage: gItem.mainImg || gItem.images[0],
+                        storeId: gItem.storeId || '',
+                        published: gItem.published || 'N/A',
+                        category: gItem.category || ''
                     };
-                }
-            });
-        }
-
-        function getStatsData() {
-            const data = getCurrentData();
-            const total = data.length;
-            const active = data.filter(p => p.status === "Pending" || p.status === "In Progress").length;
-            const completed = data.filter(p => p.status === "Completed").length;
-
-            let totalTasks = 0;
-            let doneTasks = 0;
-            data.forEach(p => {
-                if (Array.isArray(p.tasks)) {
-                    totalTasks += p.tasks.length;
-                    doneTasks += p.tasks.filter(t => t.done).length;
-                }
-            });
-
-            return { total, active, completed, totalTasks, doneTasks };
-        }
-
-        function openSettingsPopup() {
-            const stats = getStatsData();
-            const contentHTML = `
-                <div class="stats-bar">
-                    <div class="stat-card">
-                        <span class="stat-label">Folder Projects</span>
-                        <span class="stat-value">${stats.total}</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-label">Active</span>
-                        <span class="stat-value accent">${stats.active}</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-label">Completed</span>
-                        <span class="stat-value">${stats.completed}</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-label">Tasks Done</span>
-                        <span class="stat-value">${stats.doneTasks}/${stats.totalTasks}</span>
-                    </div>
-                </div>
-
-                <div class="settings-cards">
-                    <div class="settings-card">
-                        <div class="settings-card-info">
-                            <div class="settings-card-title">Backup Data</div>
-                            <div class="settings-card-desc">Download all folders, projects, tasks, and notes as a JSON backup file to keep your data safe.</div>
-                        </div>
-                        <button type="button" class="btn" id="settingsExportBtn" style="width: 100%;">
-                            <i class="fas fa-download"></i> Backup
-                        </button>
-                    </div>
-
-                    <div class="settings-card">
-                        <div class="settings-card-info">
-                            <div class="settings-card-title">Restore Data</div>
-                            <div class="settings-card-desc">Import a previously exported JSON backup file to restore your folders and projects.</div>
-                        </div>
-                        <button type="button" class="btn" id="settingsImportBtn" style="width: 100%;">
-                            <i class="fas fa-upload"></i> Restore
-                        </button>
-                    </div>
-
-                    <div class="settings-card">
-                        <div class="settings-card-info">
-                            <div class="settings-card-title">Reset All</div>
-                            <div class="settings-card-desc">Permanently delete all folders, projects, and tasks across your workspace and start fresh.</div>
-                        </div>
-                        <button type="button" class="btn danger" id="settingsResetBtn" style="width: 100%;">
-                            <i class="fas fa-trash"></i> Reset All
-                        </button>
-                    </div>
-                </div>
-            `;
-            openUniversalPopup("Settings", contentHTML);
-
-            document.getElementById("settingsExportBtn").onclick = () => {
-                closeUniversalPopup();
-                exportData();
-            };
-
-            document.getElementById("settingsImportBtn").onclick = () => {
-                closeUniversalPopup();
-                importFileInput.click();
-            };
-
-            document.getElementById("settingsResetBtn").onclick = () => {
-                closeUniversalPopup();
-                showModal(
-                    "Confirm Reset All",
-                    "This will permanently delete ALL folders and ALL projects across your workspace. This cannot be undone.",
-                    [
-                        { class: "btn", text: "Cancel", action: null },
-                        { class: "btn danger", text: "Reset Everything", action: resetAllData }
-                    ]
-                );
-            };
-        }
-
-        function showFolderPrompt(title, message, buttonText, initialValue, onSubmit, extraDeleteBtn) {
-            const deleteBtnHTML = extraDeleteBtn
-                ? `<button class="btn danger" id="modalDeleteFolderBtn" style="margin-right: auto;">Delete</button>`
-                : "";
-            const contentHTML = `
-                <p style="color: var(--text-primary); font-size: 0.95rem; line-height: 1.5; margin-bottom: var(--spacing-sm);">${message}</p>
-                <input type="text" id="modalInput" class="form-input" placeholder="Folder name" value="${escapeHTML(initialValue)}" style="margin-bottom: var(--spacing-md);">
-                <div style="display: flex; gap: var(--spacing-sm); justify-content: flex-end; flex-wrap: wrap;">
-                    ${deleteBtnHTML}
-                    <button class="btn" onclick="closeUniversalPopup()">Cancel</button>
-                    <button class="btn primary" id="modalActionBtn">${buttonText}</button>
-                </div>
-            `;
-            openUniversalPopup(title, contentHTML);
-            const input = document.getElementById("modalInput");
-            const actionBtn = document.getElementById("modalActionBtn");
-            setTimeout(() => {
-                input.focus();
-                input.select();
-            }, 50);
-
-            const submitHandler = () => {
-                const val = input.value.trim();
-                if (val) {
-                    onSubmit(val);
-                    closeUniversalPopup();
-                }
-            };
-
-            actionBtn.onclick = submitHandler;
-            input.onkeydown = (e) => {
-                if (e.key === "Enter") submitHandler();
-            };
-
-            if (extraDeleteBtn) {
-                document.getElementById("modalDeleteFolderBtn").onclick = () => {
-                    closeUniversalPopup();
-                    extraDeleteBtn();
-                };
-            }
-        }
-
-        function openFilterPopup() {
-            const options = [
-                { value: "ALL", label: "All Projects" },
-                { value: "ACTIVE", label: "Active (Pending & Progress)" },
-                { value: "Pending", label: "Pending" },
-                { value: "In Progress", label: "Progress" },
-                { value: "Completed", label: "Completed" },
-                { value: "Deprecated", label: "Deprecated" }
-            ];
-
-            const listHTML = options.map(opt => {
-                const isActive = statusFilter === opt.value ? "btn primary" : "btn";
-                return `<button class="${isActive}" style="width: 100%; justify-content: flex-start;" onclick="applyStatusFilter('${opt.value}')">${opt.label}</button>`;
-            }).join("");
-
-            openUniversalPopup("Filter Projects", `<div style="display: flex; flex-direction: column; gap: 10px;">${listHTML}</div>`);
-        }
-
-        function applyStatusFilter(value) {
-            statusFilter = value;
-            const filterBtn = document.getElementById("filterBtn");
-            if (filterBtn) {
-                filterBtn.classList.toggle("active", statusFilter !== "ALL");
-            }
-            closeUniversalPopup();
-            render();
-            triggerTabAnimation();
-        }
-
-        function getCurrentFolder() {
-            return folders.find(f => f.id === currentFolderId);
-        }
-
-        function getCurrentData() {
-            const folder = getCurrentFolder();
-            return folder ? folder.data : [];
-        }
-
-        function save() {
-            localStorage.setItem(KEY, JSON.stringify(folders));
-            renderFolders();
-        }
-
-        function syncProjectStatusFromTasks(project) {
-            if (!project.tasks || project.tasks.length === 0) return;
-            const allDone = project.tasks.every(t => t.done);
-            if (allDone && project.status !== "Deprecated") {
-                project.status = "Completed";
-            } else if (!allDone && project.status === "Completed") {
-                project.status = "In Progress";
-            }
-        }
-
-        function getStatusClass(status) {
-            if (status === "In Progress") return "status-in-progress";
-            if (status === "Completed") return "status-completed";
-            if (status === "Deprecated") return "status-deprecated";
-            return "status-pending";
-        }
-
-        function updateStatusColor(nameInput, status) {
-            const colors = {
-                "Pending": "#D9C181",
-                "In Progress": "#A9ACFF",
-                "Completed": "#C1FC32",
-                "Deprecated": "#ff6b6b"
-            };
-            nameInput.style.color = colors[status] || "var(--text-primary)";
-        }
-
-        function openClearTasksConfirmation(project) {
-            clearProject = project;
-            showModal("Clear Tasks", "Are you sure you want to remove all tasks in this project?", [
-                { class: "btn", text: "Cancel", action: null },
-                {
-                    class: "btn danger",
-                    text: "Clear Tasks",
-                    action: () => {
-                        if (clearProject) {
-                            clearProject.tasks = [];
-                            if (clearProject.status === "Completed") {
-                                clearProject.status = "Pending";
-                            }
-                            save();
-                            render();
-                            notify("Project tasks cleared");
-                            clearProject = null;
-                        }
-                    }
-                }
-            ]);
-        }
-
-        function openStatusPopup(project) {
-            currentStatusProject = project;
-            const statuses = ["Pending", "In Progress", "Completed", "Deprecated"];
-            const optionsHTML = statuses.map(s => {
-                const isActive = s === project.status ? "btn primary" : "btn";
-                return `<button class="${isActive}" style="width: 100%; justify-content: flex-start;" onclick="setStatusAndClose('${s}')">${getStatusLabel(s)}</button>`;
-            }).join("");
-            openUniversalPopup("Select Project Status", `<div style="display: flex; flex-direction: column; gap: 10px;">${optionsHTML}</div>`);
-        }
-
-        function setStatusAndClose(newStatus) {
-            if (currentStatusProject) {
-                currentStatusProject.status = newStatus;
-                if (newStatus === "Completed" && currentStatusProject.tasks.length > 0) {
-                    currentStatusProject.tasks.forEach(t => t.done = true);
-                }
-                save();
-                render();
-                notify(`Status set to ${getStatusLabel(newStatus)}`);
-            }
-            closeUniversalPopup();
-            currentStatusProject = null;
-        }
-
-        function moveProjectToFolderModal(project) {
-            const otherFolders = folders.filter(f => f.id !== currentFolderId);
-            if (otherFolders.length === 0) {
-                notify("Create another folder first to move projects");
-                return;
-            }
-            const listHTML = otherFolders.map(f => `
-                <button class="btn" style="width: 100%; justify-content: space-between;" onclick="executeMoveProject('${f.id}')">
-                    <span><i class="fas fa-folder" style="color: var(--accent-color); margin-right: 8px;"></i>${escapeHTML(f.name)}</span>
-                    <span style="color: var(--text-secondary); font-size: 0.8rem;">${f.data.length} projects</span>
-                </button>
-            `).join("");
-            window._projectToMove = project;
-            openUniversalPopup("Move Project to Folder", `<div style="display: flex; flex-direction: column; gap: 8px;">${listHTML}</div>`);
-        }
-
-        function executeMoveProject(targetFolderId) {
-            const project = window._projectToMove;
-            const sourceFolder = getCurrentFolder();
-            const targetFolder = folders.find(f => f.id === targetFolderId);
-            if (project && sourceFolder && targetFolder) {
-                const idx = sourceFolder.data.indexOf(project);
-                if (idx !== -1) {
-                    sourceFolder.data.splice(idx, 1);
-                    targetFolder.data.push(project);
-                    save();
-                    render();
-                    notify(`Moved to ${targetFolder.name}`);
+                    products.push(p);
                 }
             }
-            window._projectToMove = null;
-            closeUniversalPopup();
-        }
-
-        function duplicateProject(project) {
-            const data = getCurrentData();
-            const copy = {
-                name: project.name ? `${project.name} (Copy)` : "Untitled (Copy)",
-                notes: project.notes || "",
-                tasks: (project.tasks || []).map(t => ({ text: t.text, done: t.done })),
-                status: project.status || "Pending",
-                pinned: false
+            document.getElementById('productCategoryBadge').textContent = getCategoryText(p.category);
+            document.getElementById('productName').textContent = p.name;
+            document.getElementById('productSubtitle').textContent = p.subtitle;
+            var prices = formatPrice(p.price);
+            document.getElementById('productPriceUSD').textContent = prices.usd;
+            document.getElementById('productPriceIDR').textContent = prices.idr;
+            document.getElementById('productDescription').innerHTML = p.description;
+            var scrollImg = document.getElementById('productMainImg');
+            scrollImg.src = p.scrollImage || p.mainImg;
+            document.getElementById('backBtn').onclick = function() {
+                history.replaceState(null, '', window.location.pathname);
+                fadeToPage(returnPage);
+                showBottomNav();
             };
-            data.push(copy);
-            save();
-            render();
-            notify("Project duplicated");
-        }
-
-        function rowTemplate(project) {
-            const tr = document.createElement("tr");
-            if (project.pinned) {
-                tr.classList.add("pinned-row");
+            var shareBtn = document.getElementById('shareBtn');
+            if (shareBtn) {
+                shareBtn.onclick = shareProduct;
+                shareBtn.style.display = 'flex';
             }
-
-            const nameTd = document.createElement("td");
-            const nameInput = document.createElement("textarea");
-            nameInput.className = "cell-textarea project-title-input";
-            nameInput.placeholder = "Enter project title...";
-            nameInput.value = project.name;
-            nameInput.oninput = e => {
-                project.name = e.target.value;
-                localStorage.setItem(KEY, JSON.stringify(folders));
-            };
-            nameInput.addEventListener("focus", function() {
-                this.dataset.original = this.value;
-            });
-            nameInput.addEventListener("blur", function() {
-                if (this.value !== this.dataset.original) {
-                    notify("Changes saved");
-                }
-            });
-            updateStatusColor(nameInput, project.status);
-            nameTd.appendChild(nameInput);
-
-            const tasksTd = document.createElement("td");
-
-            const totalTasks = project.tasks.length;
-            const doneTasks = project.tasks.filter(t => t.done).length;
-            const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
-
-            const progressWrap = document.createElement("div");
-            progressWrap.className = "progress-wrap";
-            progressWrap.innerHTML = `
-                <div class="progress-header">
-                    <span>Checklist</span>
-                    <span>${doneTasks}/${totalTasks} (${pct}%)</span>
-                </div>
-                <div class="progress-track">
-                    <div class="progress-fill" style="width: ${pct}%;"></div>
-                </div>
-            `;
-
-            const tasksBox = document.createElement("div");
-            tasksBox.className = "tasks-container";
-
-            project.tasks.forEach((t, i) => {
-                const item = document.createElement("div");
-                item.className = "task-item";
-
-                const check = document.createElement("input");
-                check.type = "checkbox";
-                check.className = "task-checkbox";
-                check.checked = t.done;
-                check.onchange = e => {
-                    t.done = e.target.checked;
-                    syncProjectStatusFromTasks(project);
-                    save();
-                    render();
-                };
-
-                const contentWrap = document.createElement("div");
-                contentWrap.className = "task-content";
-
-                const text = document.createElement("textarea");
-                text.className = t.done ? "task-textarea done-text" : "task-textarea";
-                text.placeholder = "Task description...";
-                text.rows = 2;
-                text.value = t.text;
-                text.oninput = e => {
-                    t.text = e.target.value;
-                    resizeTaskTextarea(text);
-                    localStorage.setItem(KEY, JSON.stringify(folders));
-                };
-                text.addEventListener("focus", function() {
-                    this.dataset.original = this.value;
-                    resizeTaskTextarea(this);
-                });
-                text.addEventListener("blur", function() {
-                    if (this.value !== this.dataset.original) {
-                        notify("Changes saved");
-                    }
-                    resizeTaskTextarea(this);
-                });
-
-                contentWrap.appendChild(text);
-
-                const itemControls = document.createElement("div");
-                itemControls.className = "task-item-controls";
-
-                const remove = document.createElement("button");
-                remove.className = "task-remove-btn";
-                remove.innerHTML = "&times;";
-                remove.title = "Remove task";
-                remove.onclick = () => {
-                    project.tasks.splice(i, 1);
-                    syncProjectStatusFromTasks(project);
-                    save();
-                    render();
-                };
-
-                const copyBtn = document.createElement("button");
-                copyBtn.className = "task-copy-btn";
-                copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
-                copyBtn.title = "Copy task";
-                copyBtn.onclick = () => {
-                    copyTextToClipboard(t.text || "");
-                };
-
-                itemControls.append(remove, copyBtn);
-                item.append(check, contentWrap, itemControls);
-                tasksBox.appendChild(item);
-            });
-
-            const addTask = document.createElement("button");
-            addTask.className = "add-task-btn";
-            addTask.innerHTML = '<i class="fas fa-plus"></i> Add Task';
-            addTask.onclick = () => {
-                project.tasks.push({ text: "", done: false });
-                syncProjectStatusFromTasks(project);
-                save();
-                render();
-                setTimeout(() => {
-                    const textareas = tr.querySelectorAll(".task-textarea");
-                    if (textareas.length > 0) {
-                        textareas[textareas.length - 1].focus();
-                    }
-                }, 30);
-            };
-
-            const buttonsRow = document.createElement("div");
-            buttonsRow.className = "task-actions-row";
-            buttonsRow.appendChild(addTask);
-
-            if (project.tasks.length > 0) {
-                const clearTasks = document.createElement("button");
-                clearTasks.className = "clear-tasks-btn";
-                clearTasks.innerHTML = '<i class="fas fa-eraser"></i> Clear';
-                clearTasks.onclick = () => openClearTasksConfirmation(project);
-                buttonsRow.appendChild(clearTasks);
-            }
-
-            tasksTd.append(progressWrap, tasksBox, buttonsRow);
-
-            const notesTd = document.createElement("td");
-            const notesInput = document.createElement("textarea");
-            notesInput.className = "cell-textarea";
-            notesInput.placeholder = "Add project notes, links, or details...";
-            notesInput.value = project.notes;
-            notesInput.oninput = e => {
-                project.notes = e.target.value;
-                localStorage.setItem(KEY, JSON.stringify(folders));
-            };
-            notesInput.addEventListener("focus", function() {
-                this.dataset.original = this.value;
-            });
-            notesInput.addEventListener("blur", function() {
-                if (this.value !== this.dataset.original) {
-                    notify("Changes saved");
-                }
-            });
-            notesTd.appendChild(notesInput);
-
-            const actionTd = document.createElement("td");
-
-            const statusBtn = document.createElement("button");
-            statusBtn.type = "button";
-            statusBtn.className = `status-badge-btn ${getStatusClass(project.status)}`;
-            statusBtn.innerHTML = `<span class="status-dot"></span><span>${escapeHTML(getStatusLabel(project.status))}</span>`;
-            statusBtn.onclick = () => openStatusPopup(project);
-
-            const controls = document.createElement("div");
-            controls.className = "row-controls";
-
-            const pinBtn = document.createElement("button");
-            pinBtn.className = project.pinned ? "row-btn pinned" : "row-btn";
-            pinBtn.innerHTML = '<i class="fas fa-thumbtack"></i>';
-            pinBtn.title = project.pinned ? "Unpin Project" : "Pin Project";
-            pinBtn.onclick = () => {
-                project.pinned = !project.pinned;
-                save();
-                render();
-                notify(project.pinned ? "Project pinned" : "Project unpinned");
-            };
-
-            const dupBtn = document.createElement("button");
-            dupBtn.className = "row-btn";
-            dupBtn.innerHTML = '<i class="fas fa-copy"></i>';
-            dupBtn.title = "Duplicate Project";
-            dupBtn.onclick = () => duplicateProject(project);
-
-            const moveBtn = document.createElement("button");
-            moveBtn.className = "row-btn";
-            moveBtn.innerHTML = '<i class="fas fa-folder-open"></i>';
-            moveBtn.title = "Move to Folder";
-            moveBtn.onclick = () => moveProjectToFolderModal(project);
-
-            const delBtn = document.createElement("button");
-            delBtn.className = "row-btn delete";
-            delBtn.innerHTML = '<i class="fas fa-trash"></i>';
-            delBtn.title = "Delete Project";
-            delBtn.onclick = () => {
-                showModal("Delete Project", `Delete "${escapeHTML(project.name || "Untitled Project")}"?`, [
-                    { class: "btn", text: "Cancel", action: null },
-                    {
-                        class: "btn danger",
-                        text: "Delete",
-                        action: () => {
-                            const data = getCurrentData();
-                            const idx = data.indexOf(project);
-                            if (idx !== -1) {
-                                data.splice(idx, 1);
-                                save();
-                                render();
-                                notify("Project deleted");
-                            }
-                        }
-                    }
-                ]);
-            };
-
-            controls.append(pinBtn, dupBtn, moveBtn, delBtn);
-            actionTd.append(statusBtn, controls);
-
-            tr.append(nameTd, tasksTd, notesTd, actionTd);
-            return tr;
-        }
-
-        function render() {
-            body.innerHTML = "";
-
-            if (!currentFolderId) return;
-
-            const data = getCurrentData();
-            let filteredData = data;
-
-            if (statusFilter === "ACTIVE") {
-                filteredData = data.filter(p => p.status === "Pending" || p.status === "In Progress");
-            } else if (statusFilter !== "ALL") {
-                filteredData = data.filter(p => p.status === statusFilter);
-            }
-
-            if (filteredData.length === 0) {
-                const emptyTr = document.createElement("tr");
-                const emptyTd = document.createElement("td");
-                emptyTd.colSpan = 4;
-                emptyTd.innerHTML = `
-                    <div class="empty-state">
-                        <i class="fas fa-folder-open"></i>
-                        <h3>${data.length === 0 ? "No projects in this folder yet" : "No matching projects for this filter"}</h3>
-                        <p>${data.length === 0 ? "Create your first project row to start tracking tasks and notes." : "Try switching the status filter or adding a new project."}</p>
-                        <button class="btn primary" onclick="addNewRow()">Add Project</button>
-                    </div>
-                `;
-                emptyTr.appendChild(emptyTd);
-                body.appendChild(emptyTr);
-                return;
-            }
-
-            const sortedData = [...filteredData].sort((a, b) => {
-                if (a.pinned && !b.pinned) return -1;
-                if (!a.pinned && b.pinned) return 1;
-                return (a.name || "").toLowerCase().localeCompare((b.name || "").toLowerCase());
-            });
-
-            sortedData.forEach(p => {
-                body.appendChild(rowTemplate(p));
-            });
-
-            setAllTaskTextareaHeights();
-        }
-
-        function renderFolders() {
-            foldersContainer.innerHTML = "";
-
-            folders.forEach(folder => {
-                const tab = document.createElement("div");
-                tab.className = folder.id === currentFolderId ? "folder-tab active" : "folder-tab";
-
-                const folderName = document.createElement("span");
-                folderName.textContent = folder.name;
-                tab.appendChild(folderName);
-
-                const editIcon = document.createElement("i");
-                editIcon.className = "fas fa-pen folder-edit-icon";
-                editIcon.title = "Rename or Delete Folder";
-                editIcon.onclick = (e) => {
-                    e.stopPropagation();
-                    editFolder(folder);
-                };
-                tab.appendChild(editIcon);
-
-                const count = folder.data ? folder.data.length : 0;
-                if (count > 0) {
-                    const counter = document.createElement("span");
-                    counter.className = "folder-counter";
-                    counter.textContent = count > 99 ? "99+" : count;
-                    tab.appendChild(counter);
-                }
-
-                tab.onclick = () => {
-                    if (currentFolderId !== folder.id) {
-                        currentFolderId = folder.id;
-                        renderFolders();
-                        render();
-                        triggerTabAnimation();
-                    }
-                };
-
-                foldersContainer.appendChild(tab);
-            });
-
-            const addFolderBtn = document.createElement("button");
-            addFolderBtn.className = "add-folder-btn";
-            addFolderBtn.innerHTML = 'Add Folder';
-            addFolderBtn.onclick = addFolder;
-            foldersContainer.appendChild(addFolderBtn);
-        }
-
-        function addFolder() {
-            showFolderPrompt("Add Folder", "Enter folder name:", "Create", "", (name) => {
-                const newFolder = {
-                    id: Date.now().toString(),
-                    name: name,
-                    data: []
-                };
-                folders.push(newFolder);
-                currentFolderId = newFolder.id;
-                save();
-                render();
-                triggerTabAnimation();
-                notify("Folder created");
-            }, false);
-        }
-
-        function editFolder(folder) {
-            showFolderPrompt("Edit Folder", "Edit folder name:", "Save", folder.name, (newName) => {
-                folder.name = newName;
-                save();
-                notify("Folder renamed");
-            }, () => deleteFolder(folder.id));
-        }
-
-        function deleteFolder(folderId) {
-            const folderIndex = folders.findIndex(f => f.id === folderId);
-            if (folderIndex === -1) return;
-            const folderName = folders[folderIndex].name;
-
-            showModal(
-                "Delete Folder",
-                `Delete "${escapeHTML(folderName)}" and all its projects? This action cannot be undone and recovered unless you have a backup.`,
-                [
-                    { class: "btn", text: "Cancel", action: null },
-                    {
-                        class: "btn danger",
-                        text: "Delete",
-                        action: () => {
-                            folders.splice(folderIndex, 1);
-                            if (folders.length === 0) {
-                                const defaultFolder = { id: Date.now().toString(), name: "Default", data: [] };
-                                folders.push(defaultFolder);
-                            }
-                            if (currentFolderId === folderId) {
-                                currentFolderId = folders[0].id;
-                            }
-                            save();
-                            render();
-                            triggerTabAnimation();
-                            notify("Folder deleted");
-                        }
-                    }
-                ]
-            );
-        }
-
-        function setupFiltersAndSearch() {
-            const filterBtn = document.getElementById("filterBtn");
-            filterBtn.onclick = openFilterPopup;
-
-            const searchInput = document.getElementById("projectSearch");
-            const clearSearchBtn = document.getElementById("clearSearchBtn");
-            const searchIconBtn = document.getElementById("searchIconBtn");
-            const suggestionsContainer = document.getElementById("projectSearchSuggestions");
-
-            searchInput.addEventListener("input", function() {
-                clearSearchBtn.style.display = this.value.trim() ? "flex" : "none";
-                showProjectSuggestions(this.value);
-            });
-
-            clearSearchBtn.addEventListener("click", function() {
-                searchInput.value = "";
-                clearSearchBtn.style.display = "none";
-                suggestionsContainer.style.display = "none";
-                searchInput.focus();
-            });
-
-            searchIconBtn.addEventListener("click", function() {
-                suggestionsContainer.style.display = "none";
-                performProjectSearch();
-            });
-
-            searchInput.addEventListener("keypress", function(e) {
-                if (e.key === "Enter") {
-                    suggestionsContainer.style.display = "none";
-                    performProjectSearch();
-                }
-            });
-
-            searchInput.addEventListener("focus", function() {
-                if (this.value.trim()) {
-                    showProjectSuggestions(this.value);
-                }
-            });
-
-            document.addEventListener("click", function(e) {
-                if (!searchInput.contains(e.target) && !suggestionsContainer.contains(e.target)) {
-                    suggestionsContainer.style.display = "none";
-                }
-            });
-
-            suggestionsContainer.addEventListener("click", function(e) {
-                const item = e.target.closest(".search-suggestion-item");
-                if (item && item.dataset.folderId) {
-                    const folderId = item.dataset.folderId;
-                    const projectIndex = parseInt(item.dataset.projectIndex, 10);
-                    suggestionsContainer.style.display = "none";
-                    jumpToProject(folderId, projectIndex);
-                }
-            });
-        }
-
-        function showProjectSuggestions(searchTerm) {
-            const suggestionsContainer = document.getElementById("projectSearchSuggestions");
-            const term = searchTerm.trim().toLowerCase();
-            if (!term) {
-                suggestionsContainer.style.display = "none";
-                return;
-            }
-
-            const matches = [];
-            folders.forEach(folder => {
-                (folder.data || []).forEach((project, idx) => {
-                    const inName = (project.name || "").toLowerCase().includes(term);
-                    const inNotes = (project.notes || "").toLowerCase().includes(term);
-                    const inTasks = (project.tasks || []).some(t => (t.text || "").toLowerCase().includes(term));
-
-                    if (inName || inNotes || inTasks) {
-                        const taskCount = project.tasks.length;
-                        const doneCount = project.tasks.filter(t => t.done).length;
-                        matches.push({
-                            folderId: folder.id,
-                            folderName: folder.name,
-                            projectName: project.name || "Untitled Project",
-                            projectIndex: idx,
-                            status: getStatusLabel(project.status),
-                            tasks: `${doneCount}/${taskCount} tasks`,
-                            pinned: project.pinned
-                        });
-                    }
-                });
-            });
-
-            if (matches.length === 0) {
-                suggestionsContainer.innerHTML = `
-                    <div class="search-suggestion-item">
-                        <div class="suggestion-title">No matching projects found</div>
-                        <div class="suggestion-description">Try searching another keyword</div>
-                    </div>
-                `;
+            var buyBtn = document.getElementById('buyBtn');
+            var owned = ownedDetails.hasOwnProperty(id);
+            if (owned) {
+                buyBtn.onclick = null;
+                buyBtn.disabled = true;
             } else {
-                suggestionsContainer.innerHTML = matches.slice(0, 10).map(item => `
-                    <div class="search-suggestion-item" data-folder-id="${item.folderId}" data-project-index="${item.projectIndex}">
-                        <div class="suggestion-title">${escapeHTML(item.projectName)}</div>
-                        <div class="suggestion-description">${item.tasks} • ${escapeHTML(item.status)}</div>
-                        <div class="suggestion-category">
-                            <i class="fas fa-folder"></i>
-                            ${item.pinned ? '<i class="fas fa-thumbtack"></i>' : ""}
-                            <span>${escapeHTML(item.folderName)}</span>
-                        </div>
-                    </div>
-                `).join("");
+                buyBtn.disabled = false;
+                buyBtn.onclick = function() {
+                    buyBtn.classList.add('btnMDYE');
+                    setTimeout(function() { buyBtn.classList.remove('btnMDYE'); }, 500);
+                    openBuyPopup();
+                };
             }
-
-            suggestionsContainer.style.display = "block";
+            document.getElementById('detailFavorite').onclick = function(e) {
+                e.stopPropagation();
+                toggleFavorite(id);
+            };
+            updateDetailFavorite();
+            updateBuyButton();
+            var metaDiv = document.getElementById('productMeta');
+            metaDiv.innerHTML =
+                '<span class="meta-chip accent"><i class="fas fa-hashtag"></i> ' + (p.id || '—') + '</span>' +
+                '<span class="meta-chip"><i class="far fa-calendar-alt"></i> ' + formatPublishedDate(p.published) + '</span>' +
+                '<span class="meta-chip"><i class="fas fa-shield-alt"></i> Personal License</span>';
+            var currentActivePage = document.querySelector('.page.active');
+            returnPage = currentActivePage ? currentActivePage.id : 'home-page';
+            fadeToPage('product-page');
+            hideBottomNav();
         }
 
-        function performProjectSearch() {
-            const term = document.getElementById("projectSearch").value.trim().toLowerCase();
-            if (!term) return;
+        function showSearchSuggestions(searchTerm) {
+            var suggestionsContainer = document.getElementById('searchSuggestions');
+            if (!searchTerm.trim()) {
+                suggestionsContainer.style.display = 'none';
+                return;
+            }
+            if (products.length === 0) return;
+            var term = searchTerm.toLowerCase();
+            var matches = products.filter(function(p) {
+                return p.name.toLowerCase().includes(term) || p.subtitle.toLowerCase().includes(term) || p.category.toLowerCase().includes(term);
+            });
+            if (matches.length === 0) {
+                suggestionsContainer.innerHTML = '<div class="search-suggestion-item"><div class="suggestion-title">No results found</div><div class="suggestion-description">Try different keywords</div></div>';
+            } else {
+                suggestionsContainer.innerHTML = matches.slice(0, 5).map(function(p) {
+                    return '<div class="search-suggestion-item" data-product-id="' + p.id + '">' +
+                        '<div class="suggestion-title">' + p.name + '</div>' +
+                        '<div class="suggestion-description">' + p.subtitle + ' • ' + p.price + '</div>' +
+                        '<div class="suggestion-category">' + (Array.isArray(p.category) ? p.category.join(', ') : p.category) + '</div>' +
+                        '</div>';
+                }).join('');
+            }
+            suggestionsContainer.style.display = 'block';
+        }
 
-            for (const folder of folders) {
-                const data = folder.data || [];
-                for (let i = 0; i < data.length; i++) {
-                    const p = data[i];
-                    if ((p.name || "").toLowerCase().includes(term) ||
-                        (p.notes || "").toLowerCase().includes(term) ||
-                        (p.tasks || []).some(t => (t.text || "").toLowerCase().includes(term))) {
-                        jumpToProject(folder.id, i);
-                        return;
+        function setupSearch() {
+            var searchInput = document.getElementById('globalSearch');
+            var suggestionsContainer = document.getElementById('searchSuggestions');
+            var searchTimeout;
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(function() { showSearchSuggestions(searchInput.value); }, 300);
+                });
+                searchInput.addEventListener('keypress', function(event) {
+                    if (event.key === 'Enter') {
+                        var first = suggestionsContainer.querySelector('.search-suggestion-item');
+                        if (first && first.dataset.productId) {
+                            showProduct(first.dataset.productId);
+                            suggestionsContainer.style.display = 'none';
+                        }
+                    }
+                });
+                suggestionsContainer.addEventListener('click', function(event) {
+                    var item = event.target.closest('.search-suggestion-item');
+                    if (item && item.dataset.productId) {
+                        showProduct(item.dataset.productId);
+                        suggestionsContainer.style.display = 'none';
+                    }
+                });
+                document.addEventListener('click', function(event) {
+                    if (!searchInput.contains(event.target) && !suggestionsContainer.contains(event.target)) {
+                        suggestionsContainer.style.display = 'none';
+                    }
+                });
+            }
+        }
+
+        function showGallerySuggestions(searchTerm) {
+            var suggestionsContainer = document.getElementById('gallerySuggestions');
+            if (!searchTerm.trim()) {
+                suggestionsContainer.style.display = 'none';
+                return;
+            }
+            if (galleryItems.length === 0) return;
+            var term = searchTerm.toLowerCase();
+            var matches = galleryItems.filter(function(p) {
+                return p.name.toLowerCase().includes(term) || p.category.toLowerCase().includes(term);
+            });
+            if (matches.length === 0) {
+                suggestionsContainer.innerHTML = '<div class="search-suggestion-item"><div class="suggestion-title">No results found</div><div class="suggestion-description">Try different keywords</div></div>';
+            } else {
+                suggestionsContainer.innerHTML = matches.slice(0, 5).map(function(p) {
+                    return '<div class="search-suggestion-item" data-name="' + p.id + '">' +
+                        '<div class="suggestion-title">' + p.name + '</div>' +
+                        '<div class="suggestion-description">' + p.category + ' • ' + (p.paid ? 'Paid' : 'Free') + '</div>' +
+                        '<div class="suggestion-category">' + p.category + '</div>' +
+                        '</div>';
+                }).join('');
+            }
+            suggestionsContainer.style.display = 'block';
+        }
+
+        function setupGallerySearch() {
+            var searchInput = document.getElementById('gallerySearch');
+            var suggestionsContainer = document.getElementById('gallerySuggestions');
+            var searchTimeout;
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(function() { showGallerySuggestions(searchInput.value); }, 300);
+                });
+                searchInput.addEventListener('keypress', function(event) {
+                    if (event.key === 'Enter') {
+                        var first = suggestionsContainer.querySelector('.search-suggestion-item');
+                        if (first && first.dataset.name) {
+                            openFullscreenForItem(first.dataset.name);
+                            suggestionsContainer.style.display = 'none';
+                        }
+                    }
+                });
+                suggestionsContainer.addEventListener('click', function(event) {
+                    var item = event.target.closest('.search-suggestion-item');
+                    if (item && item.dataset.name) {
+                        openFullscreenForItem(item.dataset.name);
+                        suggestionsContainer.style.display = 'none';
+                    }
+                });
+                document.addEventListener('click', function(event) {
+                    if (!searchInput.contains(event.target) && !suggestionsContainer.contains(event.target)) {
+                        suggestionsContainer.style.display = 'none';
+                    }
+                });
+            }
+        }
+
+        async function init() {
+            document.addEventListener('contextmenu', function(e) {
+                if (e.target.tagName === 'IMG' || e.target.tagName === 'VIDEO') {
+                    e.preventDefault();
+                }
+            });
+            currentUser = isUserLoggedIn();
+            await loadProducts();
+            generateCategoryButtons();
+            generateGalleryCategoryButtons();
+            wishlist = loadUserData('wishlist');
+            await loadOwnedData();
+            renderHome();
+            renderWishlist();
+            renderOwned();
+            setupSearch();
+            setupGallerySearch();
+            document.getElementById('shareBtn').style.display = 'none';
+
+            var sortBtn = document.getElementById('sortBtn');
+            sortBtn.addEventListener('click', function() {
+                var btn = this;
+                if (currentSort === 'newest') {
+                    currentSort = 'az';
+                } else {
+                    currentSort = 'newest';
+                }
+                updateSortButton(btn, currentSort);
+                sortProducts();
+                renderHome();
+            });
+
+            var gallerySortBtn = document.getElementById('gallerySortBtn');
+            gallerySortBtn.addEventListener('click', function() {
+                var btn = this;
+                if (currentGallerySort === 'newest') {
+                    currentGallerySort = 'az';
+                } else {
+                    currentGallerySort = 'newest';
+                }
+                updateSortButton(btn, currentGallerySort);
+                sortGalleryItems();
+                renderGallery();
+            });
+
+            setTimeout(function() {
+                var hash = window.location.hash.substring(1);
+                if (hash.startsWith('product-')) {
+                    var productId = hash.replace('product-', '');
+                    if (products.find(function(p) { return p.id === productId; }) || galleryItems.find(function(p) { return p.id === productId; })) {
+                        showProduct(productId);
+                        hideBottomNav();
+                    }
+                } else if (hash.startsWith('gallery-')) {
+                    var galleryId = hash.replace('gallery-', '');
+                    if (galleryItems.find(function(p) { return p.id === galleryId; })) {
+                        openFullscreenForItem(galleryId);
+                        hideBottomNav();
                     }
                 }
-            }
-            notify("No matching project found");
-        }
+            }, 200);
 
-        function jumpToProject(folderId, projectIndex) {
-            const targetFolder = folders.find(f => f.id === folderId);
-            if (!targetFolder || !targetFolder.data[projectIndex]) return;
-
-            const targetProject = targetFolder.data[projectIndex];
-            const folderChanged = currentFolderId !== folderId;
-            currentFolderId = folderId;
-
-            if (statusFilter !== "ALL") {
-                statusFilter = "ALL";
-                const filterBtn = document.getElementById("filterBtn");
-                if (filterBtn) {
-                    filterBtn.classList.remove("active");
-                }
-            }
-
-            renderFolders();
-            render();
-            if (folderChanged) {
-                triggerTabAnimation();
-            }
-
-            setTimeout(() => {
-                const sortedData = [...targetFolder.data].sort((a, b) => {
-                    if (a.pinned && !b.pinned) return -1;
-                    if (!a.pinned && b.pinned) return 1;
-                    return (a.name || "").toLowerCase().localeCompare((b.name || "").toLowerCase());
-                });
-                const sortedIdx = sortedData.indexOf(targetProject);
-                const rows = document.querySelectorAll("#tableBody tr");
-                if (sortedIdx !== -1 && rows[sortedIdx]) {
-                    const row = rows[sortedIdx];
-                    row.style.outline = "2px solid var(--accent-color)";
-                    row.scrollIntoView({ behavior: "smooth", block: "center" });
-                    setTimeout(() => {
-                        row.style.outline = "";
-                    }, 2000);
-                }
-            }, 50);
-        }
-
-        function saveFile(content, filename, mimeType) {
-            return new Promise((resolve, reject) => {
-                if (window.cordova) {
-                    const writeFile = (dirEntry, isDownloads) => {
-                        dirEntry.getFile(filename, { create: true, exclusive: false }, (fileEntry) => {
-                            fileEntry.createWriter((writer) => {
-                                writer.onwriteend = () => {
-                                    notify(`Projects backed up to ${isDownloads ? "Downloads" : "app folder"}!`);
-                                    resolve();
-                                };
-                                writer.onerror = () => {
-                                    notify("Export failed");
-                                    reject();
-                                };
-                                writer.write(new Blob([content], { type: mimeType }));
-                            }, reject);
-                        }, reject);
-                    };
-
-                    const saveToDownloads = () => {
-                        window.resolveLocalFileSystemURL(
-                            cordova.file.externalRootDirectory + "Download/",
-                            (dir) => writeFile(dir, true),
-                            () => {
-                                window.resolveLocalFileSystemURL(
-                                    cordova.file.dataDirectory,
-                                    (dir) => writeFile(dir, false),
-                                    () => {
-                                        notify("Export failed");
-                                        reject();
-                                    }
-                                );
-                            }
-                        );
-                    };
-
-                    if (document.readyState === "complete" || (window.cordova && window.cordova.device)) {
-                        saveToDownloads();
-                    } else {
-                        document.addEventListener("deviceready", saveToDownloads);
+            window.addEventListener('hashchange', function() {
+                var hash = window.location.hash.substring(1);
+                if (hash.startsWith('product-')) {
+                    var productId = hash.replace('product-', '');
+                    if (products.find(function(p) { return p.id === productId; }) || galleryItems.find(function(p) { return p.id === productId; })) {
+                        showProduct(productId);
+                        hideBottomNav();
+                    }
+                } else if (hash.startsWith('gallery-')) {
+                    var galleryId = hash.replace('gallery-', '');
+                    if (galleryItems.find(function(p) { return p.id === galleryId; })) {
+                        openFullscreenForItem(galleryId);
+                        hideBottomNav();
                     }
                 } else {
-                    const blob = new Blob([content], { type: mimeType });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement("a");
-                    a.href = url;
-                    a.download = filename;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-                    notify("Backup file downloaded");
-                    resolve();
+                    showBottomNav();
+                    var active = document.querySelector('.page.active');
+                    if (active && ['home-page', 'wishlist-page', 'gallery-page', 'owned-page'].indexOf(active.id) === -1) {
+                        fadeToPage('home-page');
+                    }
                 }
+            });
+
+            document.querySelectorAll('.nav-button').forEach(function(btn, idx) {
+                btn.addEventListener('click', function() {
+                    var pages = ['wishlist', 'home', 'gallery', 'owned'];
+                    window.location.hash = '';
+                    switchPage(pages[idx]);
+                });
             });
         }
 
-        async function exportData() {
-            const payload = {
-                version: "2.0",
-                exportedAt: new Date().toISOString(),
-                folders: folders
-            };
-            const jsonString = JSON.stringify(payload, null, 4);
-            const timestamp = new Date().toISOString().split("T")[0];
-            await saveFile(jsonString, `projects-backup-${timestamp}.json`, "application/json");
-        }
-
-        function handleImportFile(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    let raw = e.target.result.trim();
-                    let parsed = null;
-
-                    if (raw.startsWith("{")) {
-                        parsed = JSON.parse(raw);
-                    } else {
-                        parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
-                    }
-
-                    if (parsed && Array.isArray(parsed.folders)) {
-                        showModal(
-                            "Restore Backup",
-                            `Restore ${parsed.folders.length} folder(s)? This will replace your current workspace.`,
-                            [
-                                { class: "btn", text: "Cancel", action: null },
-                                {
-                                    class: "btn primary",
-                                    text: "Restore",
-                                    action: () => {
-                                        folders = parsed.folders.length > 0
-                                            ? parsed.folders
-                                            : [{ id: Date.now().toString(), name: "Default", data: [] }];
-                                        currentFolderId = folders[0].id;
-                                        save();
-                                        render();
-                                        triggerTabAnimation();
-                                        notify("Backup restored successfully");
-                                    }
-                                }
-                            ]
-                        );
-                    } else {
-                        notify("Invalid backup file format");
-                    }
-                } catch {
-                    notify("Failed to read backup file");
-                }
-                importFileInput.value = "";
-            };
-            reader.readAsText(file);
-        }
-
-        function addNewRow() {
-            if (!currentFolderId) {
-                notify("Please select a folder first");
-                return;
-            }
-
-            if (statusFilter !== "ALL") {
-                statusFilter = "ALL";
-                const filterBtn = document.getElementById("filterBtn");
-                if (filterBtn) {
-                    filterBtn.classList.remove("active");
-                }
-            }
-
-            const data = getCurrentData();
-            const newProject = {
-                name: "",
-                notes: "",
-                tasks: [],
-                status: "Pending",
-                pinned: false
-            };
-            data.push(newProject);
-            save();
-            render();
-
-            setTimeout(() => {
-                const inputs = document.querySelectorAll("#tableBody .project-title-input");
-                for (const input of inputs) {
-                    if (input.value === "") {
-                        input.focus({ preventScroll: true });
-                        input.scrollIntoView({ behavior: "smooth", block: "center" });
-                        break;
-                    }
-                }
-            }, 60);
-        }
-
-        function resetAllData() {
-            const defaultFolder = {
-                id: Date.now().toString(),
-                name: "Default",
-                data: []
-            };
-            folders = [defaultFolder];
-            currentFolderId = defaultFolder.id;
-            save();
-            render();
-            triggerTabAnimation();
-            notify("All folders and projects cleared");
-        }
-
-        settingsBtn.onclick = openSettingsPopup;
-        importFileInput.onchange = handleImportFile;
-
-        addRowBtnTop.onclick = addNewRow;
-        addRowBtnBottom.onclick = addNewRow;
-
-        if (folders.length === 0) {
-            const defaultFolder = {
-                id: Date.now().toString(),
-                name: "Default",
-                data: []
-            };
-            folders.push(defaultFolder);
-            currentFolderId = defaultFolder.id;
-            save();
-        } else {
-            currentFolderId = folders[0].id;
-            renderFolders();
-        }
-
-        render();
-        setupFiltersAndSearch();
+        init();
     </script>
 </body>
 </html>
