@@ -1652,7 +1652,7 @@
             if (!url || typeof url !== 'string') return '';
             var clean = url.trim();
             if (clean.indexOf('i.pinimg.com/') !== -1) {
-                clean = clean.replace(/\/(236x|474x|564x|736x|60x60|75x75_RS|170x)\//, '/originals/');
+                clean = clean.replace(/\/(1200x|236x|474x|564x|736x|60x60|75x75_RS|170x)\//, '/originals/');
             }
             return clean;
         }
@@ -1662,12 +1662,14 @@
             imgEl.setAttribute('referrerpolicy', 'no-referrer');
             imgEl.src = resolved;
             imgEl.onerror = function() {
-                if (url && imgEl.src !== url) {
+                var current = imgEl.getAttribute('data-fallback-index') || 0;
+                var list = [rawImg].concat(item.images || []).concat([item.thumbnailImg, item.mainImg]).filter(Boolean);
+                var next = parseInt(current, 10) + 1;
+                if (next < list.length) {
+                    imgEl.setAttribute('data-fallback-index', next);
+                    imgEl.src = resolveMediaUrl(list[next]);
+                } else {
                     imgEl.onerror = null;
-                    imgEl.src = url;
-                } else if (fallbackList && fallbackList.length > 1) {
-                    imgEl.onerror = null;
-                    imgEl.src = resolveMediaUrl(fallbackList[1]);
                 }
             };
         }
