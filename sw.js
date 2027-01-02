@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kakoi-kiraku-app-v1.7.9';
+const CACHE_NAME = 'kakoi-kiraku-app-v1.8.0';
 const urlsToCache = [
     // Root
     '/',
