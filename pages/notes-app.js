@@ -3548,4 +3548,4 @@ init().then(function() {
     NotesApp.plugins.initEnabled();
     NotesApp.emit('app:ready');
     switchPage('home');
-}).catch(funct
+}).catch(function() {});
