@@ -1658,20 +1658,27 @@
         }
 
         function setSafeImage(imgEl, url, fallbackList) {
-            var resolved = resolveMediaUrl(url);
+            var rawList = [url].concat(fallbackList || []).filter(Boolean);
+            var expandedList = [];
+            rawList.forEach(function(u) {
+                var resolved = resolveMediaUrl(u);
+                expandedList.push(resolved);
+                if (resolved !== u) {
+                    expandedList.push(u);
+                }
+            });
+
+            var index = 0;
             imgEl.setAttribute('referrerpolicy', 'no-referrer');
-            imgEl.src = resolved;
             imgEl.onerror = function() {
-                var current = imgEl.getAttribute('data-fallback-index') || 0;
-                var list = [rawImg].concat(item.images || []).concat([item.thumbnailImg, item.mainImg]).filter(Boolean);
-                var next = parseInt(current, 10) + 1;
-                if (next < list.length) {
-                    imgEl.setAttribute('data-fallback-index', next);
-                    imgEl.src = resolveMediaUrl(list[next]);
+                index++;
+                if (index < expandedList.length) {
+                    imgEl.src = expandedList[index];
                 } else {
                     imgEl.onerror = null;
                 }
             };
+            imgEl.src = expandedList[0];
         }
 
         var USD_TO_IDR = 16250;
@@ -2297,7 +2304,7 @@
             container.innerHTML = '';
             pureItems.forEach(function(item) {
                 var rawImg = (item.images && item.images[0]) || item.thumbnailImg || item.mainImg || '';
-                var firstImg = resolveMediaUrl(rawImg);
+                var fallbacks = (item.images || []).slice(1).concat([item.thumbnailImg, item.mainImg]).filter(Boolean);
                 var catText = getCategoryText(item.category);
                 var card = document.createElement('div');
                 card.className = 'card';
@@ -2305,7 +2312,7 @@
                     openFullscreenForItem(item.id);
                 };
                 card.innerHTML =
-                    '<img src="' + firstImg + '" class="gallery-image" alt="' + item.name + '" referrerpolicy="no-referrer">' +
+                    '<img class="gallery-image" alt="' + item.name + '" referrerpolicy="no-referrer">' +
                     '<div class="accent-circle">' +
                         '<i class="fa-solid fa-arrow-up-right-from-square"></i>' +
                     '</div>' +
@@ -2317,12 +2324,7 @@
                         '</div>' +
                     '</div>';
                 var imgEl = card.querySelector('img');
-                imgEl.onerror = function() {
-                    if (rawImg && imgEl.src !== rawImg) {
-                        imgEl.onerror = null;
-                        imgEl.src = rawImg;
-                    }
-                };
+                setSafeImage(imgEl, rawImg, fallbacks);
                 container.appendChild(card);
             });
         }
@@ -2337,7 +2339,7 @@
             grid.innerHTML = '';
             filteredImages.forEach(function(item) {
                 var rawImg = (item.images && item.images[0]) || item.thumbnailImg || item.mainImg || '';
-                var firstImg = resolveMediaUrl(rawImg);
+                var fallbacks = (item.images || []).slice(1).concat([item.thumbnailImg, item.mainImg]).filter(Boolean);
                 var catText = getCategoryText(item.category);
                 var slideCount = item.images ? item.images.length : 1;
                 var card = document.createElement('div');
@@ -2356,7 +2358,7 @@
                     ? '<div class="multi-slide-badge"><i class="fa-regular fa-images"></i> ' + slideCount + '</div>'
                     : '';
                 card.innerHTML =
-                    '<img src="' + firstImg + '" class="gallery-image" alt="' + item.name + '" referrerpolicy="no-referrer">' +
+                    '<img class="gallery-image" alt="' + item.name + '" referrerpolicy="no-referrer">' +
                     multiBadge +
                     badge +
                     '<div class="gallery-card-overlay">' +
@@ -2367,12 +2369,7 @@
                         '</div>' +
                     '</div>';
                 var imgEl = card.querySelector('img');
-                imgEl.onerror = function() {
-                    if (rawImg && imgEl.src !== rawImg) {
-                        imgEl.onerror = null;
-                        imgEl.src = rawImg;
-                    }
-                };
+                setSafeImage(imgEl, rawImg, fallbacks);
                 grid.appendChild(card);
             });
         }
